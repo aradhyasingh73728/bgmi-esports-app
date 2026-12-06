@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="crimsonGradM" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F32636"/>
+      <stop offset="100%" stop-color="#8B101B"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="#090909"/>
+  <path d="M256 116 L364 162 V246 C364 318 316 372 256 396 C196 372 148 318 148 246 V162 Z" fill="#171719" stroke="url(#crimsonGradM)" stroke-width="16"/>
+  <circle cx="256" cy="250" r="56" fill="none" stroke="#F32636" stroke-width="12"/>
+  <circle cx="256" cy="250" r="16" fill="#F32636"/>
+  <path d="M256 164 V204 M256 296 V336 M170 250 H210 M302 250 H342" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/>
+</svg>

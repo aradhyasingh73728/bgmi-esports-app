@@ -1,364 +1,85 @@
-/* =====================================================
-   BGMI ESPORTS - PREMIUM REGISTER PAGE
-   BLACK & RED GAMING THEME
-   Mobile Centered Fit + Keyboard Scroll Fix + Google Sign-In
-===================================================== */
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  font-family: "Segoe UI", system-ui, sans-serif;
-}
-
-html,
-body {
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  min-height: 100%;
-}
-
-#root {
-  width: 100%;
-  min-height: 100dvh;
-  margin: 0;
-}
-
-html {
-  scroll-behavior: smooth;
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-}
-
-body {
-  background: #000000;
-  color: #ffffff;
-  overflow-x: hidden;
-}
-
-/* ================= CENTER WRAPPER ================= */
-/* min-height (height nahi) => content bada ho to page scroll hota hai,
-   chhota ho to card bilkul center me rehta hai */
-
-.register-wrapper {
-  width: 100%;
-  min-height: 100vh;
-  min-height: 100dvh;
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  padding:
-    max(16px, env(safe-area-inset-top))
-    max(12px, env(safe-area-inset-right))
-    max(16px, env(safe-area-inset-bottom))
-    max(12px, env(safe-area-inset-left));
-
-  background:
-    radial-gradient(
-      circle at 50% 40%,
-      rgba(160, 0, 0, 0.13),
-      transparent 45%
-    ),
-    #000000;
-
-  overflow-x: hidden;
-}
-
-/* ================= REGISTER CARD ================= */
-
-.register-container {
-  position: relative;
-
-  width: 100%;
-  max-width: 360px;
-
-  /* auto margin = safe centering, top cut nahi hota */
-  margin: auto;
-
-  background: linear-gradient(
-    160deg,
-    #151515 0%,
-    #090909 55%,
-    #030303 100%
-  );
-
-  border: 1px solid rgba(255, 35, 35, 0.45);
-  border-radius: 15px;
-
-  padding: 20px 18px;
-
-  color: #ffffff;
-
-  box-shadow:
-    0 0 12px rgba(255, 0, 0, 0.20),
-    0 0 28px rgba(255, 0, 0, 0.12),
-    inset 0 0 15px rgba(255, 0, 0, 0.035);
-
-  overflow: hidden;
-}
-
-/* TOP NEON LINE */
-
-.register-container::before {
-  content: "";
-
-  position: absolute;
-  top: 0;
-  left: 15%;
-
-  width: 70%;
-  height: 2px;
-
-  background: linear-gradient(
-    90deg,
-    transparent,
-    #ff2020,
-    #ff5555,
-    #ff2020,
-    transparent
-  );
-
-  box-shadow: 0 0 12px #ff2020;
-}
-
-/* ================= HEADER ================= */
-
 .register-header {
-  text-align: center;
-  margin-bottom: 17px;
+  margin-bottom: 18px;
 }
 
-.register-logo {
-  width: 48px;
-  height: 48px;
-
-  display: flex;
-  justify-content: center;
+.register-mobile-brand {
+  display: none;
   align-items: center;
+  gap: 7px;
+  font-family: var(--ca-font-display, "Barlow Condensed", sans-serif);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  margin-bottom: 10px;
+}
 
-  margin: 0 auto 9px;
-
-  font-size: 23px;
-
-  background: linear-gradient(
-    145deg,
-    #250000,
-    #090909
-  );
-
-  border: 1px solid #ff3030;
-  border-radius: 12px;
-
-  box-shadow:
-    0 0 12px rgba(255, 0, 0, 0.35),
-    inset 0 0 10px rgba(255, 0, 0, 0.12);
+.register-mobile-brand svg {
+  color: #f32636;
 }
 
 .register-title {
   margin: 0;
-  text-align: center;
-  font-size: 20px;
+  font-family: var(--ca-font-display, "Barlow Condensed", sans-serif);
+  font-size: 1.9rem;
   font-weight: 800;
-  letter-spacing: 1px;
-  color: #ff3535;
-
-  text-shadow:
-    0 0 5px rgba(255, 0, 0, 0.65),
-    0 0 12px rgba(255, 0, 0, 0.25);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffffff;
 }
 
 .register-subtitle {
-  text-align: center;
-  font-size: 12px;
-  color: #888888;
-  margin: 6px 0 14px;
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  color: #a5a5a5;
+  line-height: 1.45;
 }
 
-/* ================= INPUT GROUP ================= */
-
-.input-group {
-  width: 100%;
-  margin-bottom: 11px;
-}
-
-.input-field {
-  display: block;
-  width: 100%;
-  min-width: 0;
-
-  padding: 11px 12px;
-
-  /* 16px = iPhone zoom nahi karega */
-  font-size: 16px;
-  font-weight: 500;
-
-  border-radius: 9px;
-  border: 1px solid #292929;
-
-  background: #080808;
+.register-subtitle strong {
   color: #ffffff;
-
-  outline: none;
-
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-
-  scroll-margin-top: 90px;
-  scroll-margin-bottom: 120px;
-
-  -webkit-appearance: none;
-  appearance: none;
 }
-
-.input-field::placeholder {
-  color: #777777;
-}
-
-.input-field:focus {
-  border-color: #ff3030;
-
-  box-shadow:
-    0 0 5px rgba(255, 0, 0, 0.35),
-    0 0 12px rgba(255, 0, 0, 0.15);
-
-  background: #100707;
-}
-
-/* AUTOFILL */
-
-.input-field:-webkit-autofill,
-.input-field:-webkit-autofill:hover,
-.input-field:-webkit-autofill:focus {
-  -webkit-text-fill-color: #ffffff;
-  box-shadow: 0 0 0 1000px #080808 inset;
-  transition: background-color 5000s ease-in-out 0s;
-}
-
-/* ================= ERROR MESSAGE ================= */
-
-.error-message {
-  background: rgba(255, 0, 0, 0.09);
-  border: 1px solid rgba(255, 50, 50, 0.55);
-  color: #ffaaaa;
-  font-size: 12px;
-  padding: 9px;
-  border-radius: 8px;
-  margin-bottom: 12px;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-
-/* ================= SUCCESS MESSAGE ================= */
-
-.success-message {
-  background: rgba(0, 180, 80, 0.09);
-  border: 1px solid rgba(0, 220, 100, 0.4);
-  color: #86efac;
-  font-size: 12px;
-  padding: 9px;
-  border-radius: 8px;
-  margin-bottom: 12px;
-  text-align: center;
-}
-
-/* ================= REGISTER BUTTON ================= */
 
 .register-button {
-  display: block;
   width: 100%;
-
-  padding: 11px;
-
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: 0.8px;
-
-  border: 1px solid #ff3b3b;
-  border-radius: 9px;
-
-  background: linear-gradient(
-    100deg,
-    #9f0000,
-    #ed1717,
-    #a90000
-  );
-
+  min-height: 46px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(243, 38, 54, 0.85);
+  background: linear-gradient(135deg, #f32636 0%, #8b101b 100%);
   color: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   cursor: pointer;
-
-  box-shadow:
-    0 0 10px rgba(255, 0, 0, 0.35),
-    0 0 18px rgba(255, 0, 0, 0.15);
-
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: filter 0.16s ease;
 }
 
-.register-button:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.15);
-
-  box-shadow:
-    0 0 14px rgba(255, 0, 0, 0.55),
-    0 0 25px rgba(255, 0, 0, 0.25);
-}
-
-.register-button:active {
-  transform: scale(0.98);
+.register-button:hover:not(:disabled) {
+  filter: brightness(1.1);
 }
 
 .register-button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
 }
-
-/* ================= SPINNER ================= */
-
-.spinner {
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-
-  border: 2px solid rgba(255, 255, 255, 0.25);
-  border-radius: 50%;
-  border-top-color: #ff3030;
-
-  animation: registerSpin 0.8s linear infinite;
-
-  margin-right: 8px;
-  vertical-align: middle;
-}
-
-@keyframes registerSpin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* ================= GOOGLE SIGN-IN (REGISTER - PREMIUM RED GAMING) ================= */
 
 .google-register-section {
-  width: 100%;
-  margin-top: 17px;
-  text-align: center;
+  margin-top: 16px;
 }
 
 .google-register-divider {
   display: flex;
   align-items: center;
   gap: 10px;
-
-  margin-bottom: 13px;
-
-  color: #ff9999;
-  font-size: 11px;
+  margin-bottom: 12px;
+  color: #73737a;
+  font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 1px;
-
-  text-shadow: 0 0 8px rgba(255, 50, 50, 0.4);
+  letter-spacing: 0.1em;
 }
 
 .google-register-divider::before,
@@ -366,438 +87,104 @@ body {
   content: "";
   flex: 1;
   height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 50, 50, 0.45),
-    transparent
-  );
+  background: rgba(255, 255, 255, 0.1);
 }
 
-/* Custom Google Sign-Up Button - matches Create Account button dimensions */
 .google-register-button {
   width: 100%;
-  height: 50px; /* Same as register-button padding: 11px + content */
-
-  background: linear-gradient(
-    135deg,
-    #1a0505,
-    #2b0808
-  );
-
-  border: 1px solid #ff2020;
+  min-height: 46px;
+  padding: 10px 16px;
   border-radius: 10px;
-
-  box-shadow:
-    0 0 15px rgba(255, 0, 0, 0.35),
-    0 0 25px rgba(255, 0, 0, 0.15),
-    inset 0 0 8px rgba(255, 30, 30, 0.1);
-
-  display: flex;
-  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #090909;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
-
+  justify-content: center;
+  gap: 10px;
   cursor: pointer;
-  overflow: hidden;
-
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease,
-    border-color 0.2s ease,
-    filter 0.2s ease;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
 }
 
-.google-register-button:hover {
-  transform: translateY(-2px);
-  border-color: #ff4545;
-  box-shadow:
-    0 0 22px rgba(255, 0, 0, 0.50),
-    0 0 35px rgba(255, 0, 0, 0.25),
-    inset 0 0 12px rgba(255, 50, 50, 0.15);
-  filter: brightness(1.15);
+.google-register-button:hover:not(:disabled) {
+  border-color: rgba(243, 38, 54, 0.55);
+  background: #111114;
 }
 
-.google-register-button:active {
-  transform: scale(0.97);
+.google-register-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
-/* Google SVG Icon Styling */
-.google-register-button .google-icon {
-  width: 24px;
-  height: 24px;
-  flex-shrink: 0;
-
-  fill: none;
-  stroke: #ffffff;
-  stroke-width: 1.5;
-
-  transition: transform 0.2s ease;
-}
-
-.google-register-button:hover .google-icon {
-  transform: scale(1.1);
-}
-
-/* Text Styling */
-.google-register-button span {
-  color: #ffffff;
-  font-size: 14px;
+.register-otp-input {
+  letter-spacing: 0.35em;
   font-weight: 700;
-  letter-spacing: 0.5px;
-
-  white-space: nowrap;
+  text-align: center;
 }
 
-.google-register-button:focus-visible {
-  outline: 2px solid #ff2020;
-  outline-offset: 2px;
+.register-otp-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
 }
 
-.google-register-button:focus-visible .google-icon {
-  transform: scale(1.2);
-}
-
-.google-register-button iframe {
-  display: none; /* Hide default Google iframe, we use custom SVG */
-}
-
-/* Accessibility - show default button for screen readers when JS disabled */
-.google-register-button.noscript {
-  position: relative;
-}
-
-.google-register-button.noscript::after {
-  content: "Sign up with Google";
+.register-secondary-btn {
+  width: 100%;
+  min-height: 42px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #090909;
   color: #ffffff;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
 }
 
-/* ================= LOGIN FOOTER ================= */
+.register-secondary-btn:hover:not(:disabled) {
+  border-color: rgba(243, 38, 54, 0.5);
+}
+
+.register-text-btn {
+  background: transparent;
+  border: none;
+  color: #a5a5a5;
+  font-size: 0.82rem;
+  cursor: pointer;
+  padding: 6px;
+}
+
+.register-text-btn:hover {
+  color: #ffffff;
+}
 
 .login-link {
-  margin-top: 15px;
-  padding-top: 12px;
-
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
-
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
   text-align: center;
-  font-size: 12px;
-  color: #999999;
+  font-size: 0.85rem;
+  color: #a5a5a5;
 }
 
 .login-btn {
-  color: #ff4545;
+  color: #f32636;
+  font-weight: 700;
   text-decoration: none;
-  font-weight: 800;
-  transition: color 0.25s ease;
 }
 
 .login-btn:hover {
-  color: #ffffff;
-
-  text-shadow:
-    0 0 5px #ff2222,
-    0 0 10px rgba(255, 0, 0, 0.6);
+  text-decoration: underline;
 }
 
-/* ================= MOBILE ================= */
-/* Card center me hi rahega (flex-start hata diya).
-   Keyboard khulne par viewport chhota hota hai, card margin:auto se
-   upar se cut nahi hota aur page scroll ho jata hai. */
-
-@media (max-width: 600px) {
-  .register-wrapper {
-    align-items: center;
-    padding:
-      max(14px, env(safe-area-inset-top))
-      max(12px, env(safe-area-inset-right))
-      max(14px, env(safe-area-inset-bottom))
-      max(12px, env(safe-area-inset-left));
-  }
-
-  .register-container {
-    max-width: 100%;
-    width: min(100%, 360px);
-    margin: auto;
-  }
-
-  .input-field {
-    font-size: 16px;
-  }
-
-  .input-field:focus {
-    scroll-margin-top: 35px;
-    scroll-margin-bottom: 140px;
-  }
-}
-
-/* ================= SMALL MOBILE ================= */
-
-@media (max-width: 360px) {
-  .register-wrapper {
-    padding-left: 10px;
-    padding-right: 10px;
-  }
-
-  .register-container {
-    padding: 17px 14px;
-  }
-
-  .register-title {
-    font-size: 19px;
-  }
-
-  .input-field {
-    padding: 11px 10px;
-  }
-
-  .register-button {
-    padding: 10px;
-  }
-}
-
-/* ================= SHORT SCREENS (landscape / keyboard open) ================= */
-
-@media (max-height: 560px) {
-  .register-wrapper {
-    padding-top: 10px;
-    padding-bottom: 10px;
-  }
-
-  .register-header {
-    margin-bottom: 10px;
-  }
-
-  .register-logo {
-    width: 40px;
-    height: 40px;
-    font-size: 19px;
-    margin-bottom: 6px;
-  }
-}
-
-/* ================= LARGE SCREEN ================= */
-
-@media (min-width: 768px) {
-  .register-wrapper {
-    align-items: center;
-  }
-
-  .register-container {
-    max-width: 360px;
-    padding: 23px 21px;
-  }
-}
-
-
-
-
-/* ==========================================
-   MOBILE REGISTER - COMPACT + SCROLL FIX
-========================================== */
-
-.register-wrapper {
-  min-height: 100vh;
-  min-height: 100dvh;
-
-  background-image:
-    linear-gradient(
-      rgba(0, 0, 0, 0.25),
-      rgba(0, 0, 0, 0.25)
-    ),
-    url("../assets/bg/bgmi-red-bg.webp");
-
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-attachment: scroll;
-
-  overflow-x: hidden;
-}
-
-
-/* ==========================================
-   FINAL MOBILE REGISTER SCROLL FIX
-========================================== */
-
-/* Browser page scrolling */
-html,
-body {
-  width: 100%;
-  min-height: 100%;
-  height: auto;
-  overflow-x: hidden;
-  overflow-y: auto;
-}
-
-body {
-  position: relative;
-}
-
-#root {
-  width: 100%;
-  min-height: 100dvh;
-  height: auto;
-  overflow: visible;
-}
-
-/* Main wrapper */
-.register-wrapper {
-  width: 100%;
-  min-height: 100vh;
-  min-height: 100dvh;
-  height: auto;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  overflow: visible;
-
-  background-image:
-    linear-gradient(
-      rgba(0, 0, 0, 0.25),
-      rgba(0, 0, 0, 0.25)
-    ),
-    url("../assets/bg/bgmi-red-bg.webp");
-
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-attachment: scroll;
-}
-
-/* Register card */
-.register-container {
-  width: 100%;
-  max-width: 360px;
-  flex-shrink: 0;
-}
-
-/* MOBILE */
-@media (max-width: 600px) {
-
-  .register-wrapper {
-    min-height: 100vh;
-    min-height: 100dvh;
-    height: auto;
-
-    align-items: flex-start;
-    justify-content: flex-start;
-
-    overflow: visible;
-
-    padding:
-      max(12px, env(safe-area-inset-top))
-      12px
-      max(20px, env(safe-area-inset-bottom));
-  }
-
-  .register-container {
-    width: 100%;
-    max-width: 330px;
-
-    margin: 10px auto 20px;
-    padding: 15px;
-
-    flex-shrink: 0;
-  }
-
-  .register-title {
-    font-size: 19px;
-  }
-
-  .register-subtitle {
-    font-size: 11px;
-    margin: 5px 0 11px;
-  }
-
-  .input-group {
-    margin-bottom: 9px;
-  }
-
-  .input-field {
-    width: 100%;
-    min-height: 42px;
-    padding: 9px 11px;
-    font-size: 16px;
-
-    scroll-margin-top: 25px;
-    scroll-margin-bottom: 160px;
-  }
-
-  .register-button {
-    min-height: 42px;
-    padding: 9px;
-    font-size: 13px;
-  }
-
-  .google-register-section {
-    margin-top: 12px;
-  }
-
-  .google-register-button {
-    height: 43px;
-  }
-
-  .login-link {
-    margin-top: 11px;
-    padding-top: 9px;
-  }
-}
-
-
-/* ==========================================
-   REGISTER CARD CENTER + MOBILE KEYBOARD SCROLL
-========================================== */
-
-.register-wrapper {
-  width: 100%;
-  min-height: 100vh;
-  min-height: 100dvh;
-  height: auto;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  overflow-x: hidden;
-  overflow-y: visible;
-
-  padding: 20px 12px;
-
-  background-attachment: scroll;
-}
-
-/* Card remains centered normally */
-.register-container {
-  width: 100%;
-  max-width: 360px;
-  margin: auto;
-  flex-shrink: 0;
-}
-
-/* Mobile */
-@media (max-width: 600px) {
-  .register-wrapper {
-    min-height: 100vh;
-    min-height: 100dvh;
-    height: auto;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    padding: 15px 12px;
-
-    overflow: visible;
-  }
-
-  .register-container {
-    width: 100%;
-    max-width: 330px;
-    margin: auto;
+@media (max-width: 820px) {
+  .register-mobile-brand {
+    display: inline-flex;
   }
 }

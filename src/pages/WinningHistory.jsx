@@ -1,133 +1,48 @@
-
 import React, { useEffect, useState, useCallback } from "react";
+import { Link } from "react-router-dom";
+import {
+  Trophy,
+  RefreshCw,
+  Wallet,
+  Gamepad2,
+  Award,
+  CheckCircle2,
+  Clock,
+  AlertTriangle,
+} from "lucide-react";
+import { getProfileId, getAuthHeaders } from "../utils/security";
+import { fetchTournamentApi } from "../utils/tournamentApi";
 import "./WinningHistory.css";
 
-// ==========================================
-// API CONFIGURATION
-// ==========================================
-
-const isLocalhost =
-  window.location.hostname === "localhost" ||
-  window.location.hostname === "127.0.0.1" ||
-  window.location.hostname === "::1" ||
-  window.location.hostname === "[::1]";
-
-const TOURNAMENT_API = (
-  isLocalhost
-    ? "http://localhost:5005"
-    : import.meta.env.VITE_TOURNAMENT_API_URL ||
-      "https://create-tournament-server-5005.onrender.com"
-).replace(/\/+$/, "");
-
-// ==========================================
-// GET LOGGED-IN USER PROFILE ID
-// ==========================================
-
-const getProfileId = () => {
-  try {
-    const storedUser = JSON.parse(
-      localStorage.getItem("bgmi_user") || "null"
-    );
-
-    const profileId =
-      storedUser?.profile_id ||
-      storedUser?.user?.profile_id ||
-      "";
-
-    if (profileId) {
-      return String(profileId).trim();
-    }
-
-    const directProfileId =
-      localStorage.getItem("profile_id") ||
-      localStorage.getItem("profileId");
-
-    if (directProfileId) {
-      return directProfileId;
-    }
-
-    const otherUser =
-      localStorage.getItem("user") ||
-      localStorage.getItem("userData") ||
-      localStorage.getItem("player");
-
-    if (otherUser) {
-      const user = JSON.parse(otherUser);
-
-      return String(
-        user?.profile_id ||
-        user?.profileId ||
-        user?.user?.profile_id ||
-        ""
-      ).trim();
-    }
-
-    return "";
-  } catch (error) {
-    console.error("Profile ID read error:", error);
-    return "";
-  }
-};
-
-// ==========================================
-// GET WINNING AMOUNT
-// ==========================================
-
 const getAmount = (item) =>
-  Number(
-    item.total_winning ??
-      item.winner_prize ??
-      item.totalWinning ??
-      0
-  );
-
-// ==========================================
-// WINNING HISTORY COMPONENT
-// ==========================================
+  Number(item.total_winning ?? item.winner_prize ?? item.totalWinning ?? 0);
 
 const WinningHistory = () => {
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // ==========================================
-  // FETCH WINNING HISTORY
-  // ==========================================
-
   const fetchWinningHistory = useCallback(async () => {
     try {
       setLoading(true);
       setError("");
 
-      // Check API URL
-      if (!TOURNAMENT_API) {
-        throw new Error("Tournament API URL is not configured.");
-      }
-
-      // Get logged-in profile ID
       const profileId = getProfileId();
-
       if (!profileId) {
         throw new Error(
-          "Profile ID not found. Please log out and log in again."
+          "Profile ID not found. Please log out and sign in again."
         );
       }
 
-      // API request
-      const response = await fetch(
-        `${TOURNAMENT_API}/api/my-winning-history?profileId=${encodeURIComponent(
-          profileId
-        )}`,
+      const response = await fetchTournamentApi(
+        `/api/my-winning-history?profileId=${encodeURIComponent(profileId)}`,
         {
           method: "GET",
-          headers: {
-            Accept: "application/json",
-          },
+          headers: getAuthHeaders({ Accept: "application/json" }),
         }
       );
 
       const data = await response.json().catch(() => ({}));
-
       if (!response.ok) {
         throw new Error(
           data.error ||
@@ -136,7 +51,6 @@ const WinningHistory = () => {
         );
       }
 
-      // Handle different response formats
       const records = Array.isArray(data)
         ? data
         : Array.isArray(data.history)
@@ -147,72 +61,31 @@ const WinningHistory = () => {
 
       setHistory(records);
     } catch (err) {
-      console.error("Winning History Error:", err);
-
-      setError(
-        err.message || "Unable to load winning history."
-      );
-
+      setError(err.message || "Unable to load winning history.");
       setHistory([]);
     } finally {
       setLoading(false);
     }
   }, []);
 
-  // ==========================================
-  // INITIAL LOAD
-  // ==========================================
-
   useEffect(() => {
     fetchWinningHistory();
   }, [fetchWinningHistory]);
 
-  // ==========================================
-  // TOTAL WINNING
-  // ==========================================
-
   const totalWinning = history.reduce((total, item) => {
     const amount = getAmount(item);
-
-    return total + (
-      Number.isFinite(amount) ? amount : 0
-    );
+    return total + (Number.isFinite(amount) ? amount : 0);
   }, 0);
 
-  // ==========================================
-  // WINNING MATCHES
-  // ==========================================
-
-  const winningMatches = history.filter(
-    (item) => getAmount(item) > 0
-  ).length;
-
-  // ==========================================
-  // STATUS
-  // ==========================================
+  const winningMatches = history.filter((item) => getAmount(item) > 0).length;
 
   const getStatus = (item) =>
-    String(
-      item.payout_status ||
-      item.status ||
-      "Pending"
-    ).toLowerCase();
-
-  // ==========================================
-  // FORMAT DATE
-  // ==========================================
+    String(item.payout_status || item.status || "Pending").toLowerCase();
 
   const formatDate = (date) => {
-    if (!date) {
-      return "Date unavailable";
-    }
-
+    if (!date) return "Date unavailable";
     const parsedDate = new Date(date);
-
-    if (Number.isNaN(parsedDate.getTime())) {
-      return date;
-    }
-
+    if (Number.isNaN(parsedDate.getTime())) return date;
     return parsedDate.toLocaleDateString("en-IN", {
       day: "2-digit",
       month: "short",
@@ -220,235 +93,176 @@ const WinningHistory = () => {
     });
   };
 
-  // ==========================================
-  // LOADING SCREEN
-  // ==========================================
-
-  if (loading) {
-    return (
-      <div className="winning-page">
-        <div className="winning-loader">
-          <div className="winning-spinner"></div>
-          <p>Loading Winning History...</p>
-        </div>
-      </div>
-    );
-  }
-
-  // ==========================================
-  // MAIN UI
-  // ==========================================
-
   return (
-    <div className="winning-page">
-      <div className="winning-container">
+    <div className="ca-page-shell winning-page">
+      <header className="ca-page-header">
+        <div>
+          <span className="ca-page-eyebrow">
+            <Trophy size={14} /> PRIZE LEDGER
+          </span>
+          <h1 className="ca-page-title">Winning History</h1>
+          <p className="ca-page-subtitle">
+            Track verified tournament placements, eliminations, and prize payouts.
+          </p>
+        </div>
 
-        {/* HEADER */}
+        <button
+          type="button"
+          className="ca-btn-secondary"
+          onClick={fetchWinningHistory}
+          disabled={loading}
+        >
+          <RefreshCw size={15} />
+          <span>Refresh</span>
+        </button>
+      </header>
 
-        <div className="winning-header">
-          <div>
-            <span className="winning-subtitle">
-              YOUR PERFORMANCE
-            </span>
-
-            <h1>🏆 My Winning History</h1>
-
-            <p>
-              Track your tournament results and earnings.
-            </p>
+      {/* Summary Stats */}
+      <section className="winning-stats">
+        <div className="winning-stat-card total">
+          <div className="winning-stat-icon green">
+            <Wallet size={20} />
           </div>
+          <div>
+            <span>Total Earnings</span>
+            <h2 className="ca-mono">₹{totalWinning.toFixed(2)}</h2>
+          </div>
+        </div>
 
+        <div className="winning-stat-card">
+          <div className="winning-stat-icon red">
+            <Gamepad2 size={20} />
+          </div>
+          <div>
+            <span>Matches Recorded</span>
+            <h2 className="ca-mono">{history.length}</h2>
+          </div>
+        </div>
+
+        <div className="winning-stat-card">
+          <div className="winning-stat-icon gold">
+            <Award size={20} />
+          </div>
+          <div>
+            <span>Winning Matches</span>
+            <h2 className="ca-mono">{winningMatches}</h2>
+          </div>
+        </div>
+      </section>
+
+      {loading ? (
+        <div className="winning-list">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="ca-skeleton winning-skeleton" />
+          ))}
+        </div>
+      ) : error ? (
+        <div className="ca-error-state">
+          <div className="ca-empty-icon">
+            <AlertTriangle size={24} />
+          </div>
+          <h3>Unable to Load Winning History</h3>
+          <p>{error}</p>
           <button
-            className="winning-refresh"
+            type="button"
+            className="ca-btn-primary"
             onClick={fetchWinningHistory}
-            disabled={loading}
           >
-            ↻ Refresh
+            Retry
           </button>
         </div>
-
-        {/* ERROR */}
-
-        {error && (
-          <div className="winning-error">
-            <span>⚠️ {error}</span>
-
-            <button onClick={fetchWinningHistory}>
-              Retry
-            </button>
+      ) : history.length === 0 ? (
+        <div className="ca-empty-state">
+          <div className="ca-empty-icon">
+            <Trophy size={24} />
           </div>
-        )}
-
-        {/* SUMMARY */}
-
-        <div className="winning-stats">
-
-          <div className="winning-stat-card total">
-            <div className="winning-stat-icon">
-              💰
-            </div>
-
-            <div>
-              <span>Total Winning</span>
-              <h2>₹{totalWinning.toFixed(2)}</h2>
-            </div>
-          </div>
-
-          <div className="winning-stat-card">
-            <div className="winning-stat-icon">
-              🎮
-            </div>
-
-            <div>
-              <span>Total Matches</span>
-              <h2>{history.length}</h2>
-            </div>
-          </div>
-
-          <div className="winning-stat-card">
-            <div className="winning-stat-icon">
-              🏆
-            </div>
-
-            <div>
-              <span>Winning Matches</span>
-              <h2>{winningMatches}</h2>
-            </div>
-          </div>
-
+          <h3>No Winning History Yet</h3>
+          <p>
+            Your tournament results and prize credits appear here once match scoreboards are published.
+          </p>
+          <Link to="/tournaments" className="ca-btn-primary">
+            Explore Tournaments
+          </Link>
         </div>
-
-        {/* HISTORY TITLE */}
-
-        <div className="winning-section-title">
-          <div>
-            <h2>Match History</h2>
-            <p>Your tournament earnings and results</p>
-          </div>
-
-          <span className="winning-count">
-            {history.length} Records
-          </span>
-        </div>
-
-        {/* EMPTY STATE */}
-
-        {!error && history.length === 0 && (
-          <div className="winning-empty">
-            <div>🏆</div>
-
-            <h3>No Winning History Yet</h3>
-
-            <p>
-              Your tournament results and winnings will appear here
-              after the admin publishes results.
-            </p>
-          </div>
-        )}
-
-        {/* HISTORY CARDS */}
-
+      ) : (
         <div className="winning-list">
           {history.map((item, index) => {
             const prize = getAmount(item);
             const status = getStatus(item);
-
             return (
-              <div
+              <article
                 className="winning-match-card"
                 key={item.id || item.result_id || index}
               >
-
                 <div className="winning-card-top">
-
                   <div className="winning-tournament-info">
                     <div className="winning-trophy">
-                      🏆
+                      <Trophy size={18} />
                     </div>
-
                     <div>
-                      <h3>
-                        {item.tournament_name ||
-                          item.name ||
-                          "Tournament"}
-                      </h3>
-
+                      <h3>{item.tournament_name || item.name || "Tournament"}</h3>
                       <span>
                         {item.mode || item.type || "Match"}
-                        {item.map ? ` • ${item.map}` : ""}
+                        {item.map ? ` · ${item.map}` : ""}
                       </span>
                     </div>
                   </div>
 
                   <div className={`winning-status ${status}`}>
-                    {status === "paid"
-                      ? "✓ Paid"
-                      : status === "pending"
-                      ? "◷ Pending"
-                      : status}
+                    {status === "paid" ? (
+                      <>
+                        <CheckCircle2 size={14} />
+                        <span>Paid</span>
+                      </>
+                    ) : (
+                      <>
+                        <Clock size={14} />
+                        <span>{status}</span>
+                      </>
+                    )}
                   </div>
-
                 </div>
 
                 <div className="winning-match-details">
-
                   <div>
                     <span>Match Date</span>
-
                     <strong>
                       {formatDate(
-                        item.tournament_date ||
-                        item.date ||
-                        item.created_at
+                        item.tournament_date || item.date || item.created_at
                       )}
                     </strong>
                   </div>
-
                   <div>
                     <span>Kills</span>
-
-                    <strong>
-                      {item.kills ?? 0}
-                    </strong>
+                    <strong className="ca-mono">{item.kills ?? 0}</strong>
                   </div>
-
                   <div>
                     <span>Rank</span>
-
-                    <strong>
-                      {item.rank_position
-                        ? `#${item.rank_position}`
-                        : "—"}
+                    <strong className="ca-mono">
+                      {item.rank_position ? `#${item.rank_position}` : "—"}
                     </strong>
                   </div>
-
                   <div>
                     <span>Winning</span>
-
-                    <strong className="winning-amount">
+                    <strong className="winning-amount ca-mono">
                       ₹{prize.toFixed(2)}
                     </strong>
                   </div>
-
                 </div>
 
                 {(item.transaction_id || item.transactionId) && (
                   <div className="winning-transaction">
                     <span>Transaction ID</span>
-
-                    <strong>
-                      {item.transaction_id ||
-                        item.transactionId}
+                    <strong className="ca-mono">
+                      {item.transaction_id || item.transactionId}
                     </strong>
                   </div>
                 )}
-
-              </div>
+              </article>
             );
           })}
         </div>
-
-      </div>
+      )}
     </div>
   );
 };

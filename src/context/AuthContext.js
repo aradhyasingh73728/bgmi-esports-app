@@ -8,25 +8,36 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Page load पर user check
-    const storedUser = localStorage.getItem('bgmi_user');
-    if (storedUser) {
-      try {
+    try {
+      const storedUser = localStorage.getItem('bgmi_user');
+      if (storedUser) {
         setUser(JSON.parse(storedUser));
-      } catch (e) {
+      }
+    } catch {
+      try {
         localStorage.removeItem('bgmi_user');
+      } catch {
+        // Ignore storage errors
       }
     }
     setLoading(false);
   }, []);
 
   const login = (userData) => {
-    localStorage.setItem('bgmi_user', JSON.stringify(userData));
+    try {
+      localStorage.setItem('bgmi_user', JSON.stringify(userData));
+    } catch {
+      // Ignore storage errors
+    }
     setUser(userData);
   };
 
   const logout = () => {
-    localStorage.removeItem('bgmi_user');
+    try {
+      localStorage.removeItem('bgmi_user');
+    } catch {
+      // Ignore storage errors
+    }
     setUser(null);
   };
 

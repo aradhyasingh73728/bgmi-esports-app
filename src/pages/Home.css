@@ -1,157 +1,215 @@
-
-/* =====================================================
-   FULL PAGE BGMI ESPORTS BACKGROUND
-   Desktop + Mobile
-===================================================== */
-
-/* Main Home Page */
-
-.page-esports {
-  position: relative;
-  isolation: isolate;
-  min-height: 0;
-  height: 100%;
-  width: 100%;
-  background: transparent !important;
-  overflow: hidden;
-}
-
-/* Full Screen Fixed Background */
-
-.page-esports::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-
-  background-image: var(--home-desktop);
-  background-size: cover;
-  background-position: center center;
-  background-repeat: no-repeat;
-}
-
-/* =====================================================
-   HERO SECTION
-   Keep Hero Above Tournament Cards
-===================================================== */
-
-.page-esports .hero {
-  position: relative;
-  z-index: 20;
-  overflow: visible;
-
-  background: transparent !important;
-  background-image: none !important;
-}
-
-/* Hero Left & Right */
-
-.page-esports .hero-left {
-  position: relative;
-  z-index: 30;
-  overflow: visible;
-}
-
-.page-esports .hero-right {
-  position: relative;
-  z-index: 2;
-}
-
-/* Hero Actions */
-
-.page-esports .hero-actions {
-  position: relative;
-  z-index: 100;
-  overflow: visible;
-}
-
-/* =====================================================
-   ALL TOURNAMENT DROPDOWN
-===================================================== */
-
-.page-esports .all-tour-wrapper {
-  position: relative;
-  z-index: 999;
-  overflow: visible;
-}
-
-/* Dropdown Menu */
-
-.page-esports .all-tour-dropdown {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-
-  z-index: 9999;
-
+.home-arena-page {
   display: flex;
   flex-direction: column;
-
-  overflow: visible;
+  gap: 28px;
 }
 
-/* Dropdown Items */
-
-.page-esports .all-tour-item {
+/* Hero Banner */
+.home-hero-banner {
   position: relative;
-  z-index: 10000;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(243, 38, 54, 0.35);
+  background-size: cover;
+  background-position: center;
+  padding: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 280px;
 }
 
-/* =====================================================
-   TOURNAMENT SECTION
-   Keep Below Dropdown
-===================================================== */
-
-.page-esports .tournaments-section {
-  position: relative;
-  z-index: 1;
-  flex: 1;
-  min-height: 0;
-  background: transparent !important;
-  overflow-y: auto !important;
-  overflow-x: hidden;
-  padding-bottom: calc(90px + env(safe-area-inset-bottom));
-  -webkit-overflow-scrolling: touch;
+.home-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    95deg,
+    rgba(9, 9, 9, 0.94) 0%,
+    rgba(9, 9, 9, 0.78) 55%,
+    rgba(9, 9, 9, 0.45) 100%
+  );
+  pointer-events: none;
 }
 
-/* Tournament Wrapper */
-
-.page-esports .tour-grid-wrapper {
-  position: relative;
-  z-index: 1;
-
-  background: transparent !important;
-  overflow: visible;
-}
-
-/* Tournament Grid */
-
-.page-esports .tour-grid {
-  position: relative;
-  z-index: 1;
-
-  background: transparent !important;
-}
-
-/* Tournament Cards */
-
-.page-esports .tour-grid > * {
+.home-hero-content,
+.home-hero-metrics {
   position: relative;
   z-index: 1;
 }
 
-/* =====================================================
-   MOBILE BACKGROUND
-===================================================== */
+.home-hero-content {
+  max-width: 600px;
+}
 
-@media screen and (max-width: 768px) {
+.home-hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #f32636;
+  margin-bottom: 8px;
+}
 
-  .page-esports::before {
-    background-image: var(--home-mobile);
-    background-size: cover;
-    background-position: center top;
-    background-repeat: no-repeat;
+.home-hero-title {
+  margin: 0;
+  font-family: var(--ca-font-display, "Barlow Condensed", sans-serif);
+  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  font-weight: 800;
+  line-height: 0.96;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.home-hero-title span {
+  color: #f32636;
+}
+
+.home-hero-desc {
+  margin: 12px 0 20px;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: #d4d4d8;
+}
+
+.home-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.home-hero-metrics {
+  display: flex;
+  gap: 12px;
+}
+
+.home-metric-box {
+  min-width: 132px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(23, 23, 25, 0.88);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.home-metric-box span {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #a5a5a5;
+}
+
+.home-metric-box strong {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.home-metric-gold {
+  color: #fbbf24 !important;
+}
+
+/* Section & Filters */
+.home-tournaments-block {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.home-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.home-section-title {
+  margin: 0;
+  font-family: var(--ca-font-display, "Barlow Condensed", sans-serif);
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.home-section-sub {
+  margin: 3px 0 0;
+  font-size: 0.85rem;
+  color: #a5a5a5;
+}
+
+.home-filter-scroll {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.home-filter-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 7px 13px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #171719;
+  color: #a5a5a5;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+}
+
+.home-filter-tab:hover {
+  color: #ffffff;
+  border-color: rgba(243, 38, 54, 0.45);
+}
+
+.home-filter-tab.active {
+  background: rgba(243, 38, 54, 0.15);
+  border-color: #f32636;
+  color: #ffffff;
+}
+
+/* Responsive Tournament Grid */
+.home-tour-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 18px;
+}
+
+.home-skeleton-card {
+  height: 340px;
+}
+
+@media (max-width: 640px) {
+  .home-hero-banner {
+    padding: 20px 18px;
+    min-height: 220px;
   }
 
+  .home-hero-metrics {
+    width: 100%;
+  }
+
+  .home-metric-box {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+  }
+
+  .home-tour-grid {
+    grid-template-columns: 1fr;
+  }
 }

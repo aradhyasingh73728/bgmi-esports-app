@@ -1,30 +1,15 @@
 import React from "react";
 import { Navigate } from "react-router-dom";
+import { getStoredSession } from "../utils/security";
 
 const ProtectedRoute = ({ children, redirectPath = "/login" }) => {
-  try {
-    const storedUser = localStorage.getItem("bgmi_user");
+  const session = getStoredSession();
 
-    if (!storedUser) {
-      console.log("❌ No user found in localStorage");
-      return <Navigate to={redirectPath} replace />;
-    }
-
-    const parsedUser = JSON.parse(storedUser);
-
-    if (!parsedUser || !parsedUser.email || !parsedUser.profile_id) {
-      console.log("❌ Invalid user data in localStorage");
-      localStorage.removeItem("bgmi_user");
-      return <Navigate to={redirectPath} replace />;
-    }
-
-    console.log("✅ ProtectedRoute PASSED");
-    return children;
-  } catch (error) {
-    console.log("❌ Auth parse error:", error);
-    localStorage.removeItem("bgmi_user");
+  if (!session) {
     return <Navigate to={redirectPath} replace />;
   }
+
+  return children;
 };
 
 export default ProtectedRoute;

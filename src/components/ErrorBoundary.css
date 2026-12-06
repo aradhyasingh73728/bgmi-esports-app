@@ -1,0 +1,65 @@
+.ca-error-boundary-wrap {
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: #090909;
+  color: #ffffff;
+}
+
+.ca-error-boundary-card {
+  width: 100%;
+  max-width: 440px;
+  background: #171719;
+  border: 1px solid rgba(243, 38, 54, 0.35);
+  border-radius: 16px;
+  padding: 28px 24px;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+}
+
+.ca-error-boundary-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 14px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(243, 38, 54, 0.14);
+  color: #f32636;
+}
+
+.ca-error-boundary-eyebrow {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #f32636;
+  margin-bottom: 6px;
+}
+
+.ca-error-boundary-card h2 {
+  margin: 0 0 8px;
+  font-family: var(--ca-font-display, "Barlow Condensed", sans-serif);
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ca-error-boundary-card p {
+  margin: 0 0 20px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #a5a5a5;
+}
+
+.ca-error-boundary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}

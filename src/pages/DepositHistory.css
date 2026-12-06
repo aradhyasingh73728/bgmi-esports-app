@@ -1,622 +1,15 @@
-
-/* =====================================================
-   DEPOSIT HISTORY - PREMIUM BGMI ESPORTS THEME
-   FIXED HEADER + FIXED FILTERS
-   ONLY DEPOSIT CARDS SCROLL
-   BLACK / RED GAMING UI
-===================================================== */
-
-/* ================= GLOBAL ================= */
-
-:root {
-  --dh-bg: #080808;
-  --dh-card: #151011;
-  --dh-card-dark: #100d0e;
-  --dh-text: #f5f5f5;
-  --dh-muted: #a49a9d;
-  --dh-red: #ff304f;
-  --dh-red-dark: #a90020;
-  --dh-green: #22c55e;
-  --dh-gold: #ffbd57;
-  --dh-blue: #60a5fa;
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-/* ================= BODY ================= */
-
-html,
-body {
-  margin: 0;
-  padding: 0;
-  min-height: 100%;
-  background: #080808;
-  color: var(--dh-text);
-}
-
-/* ================= MAIN PAGE ================= */
-
 .deposit-history-page {
-  position: absolute;
-  top: 72px;
-  left: 0;
-  right: 0;
-  bottom: 110px;
-
   width: 100%;
-  height: auto;
-  min-height: 0;
+}
 
-  padding: 10px 9px 0;
-
+.deposit-header-actions {
   display: flex;
-  flex-direction: column;
-
-  background:
-    radial-gradient(
-      circle at 50% 0%,
-      rgba(160, 0, 25, 0.13),
-      transparent 42%
-    ),
-    #080808;
-
-  color: var(--dh-text);
-
-  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
-  font-size: 12px;
-  line-height: 1.4;
-
-  overflow: hidden !important;
-  overscroll-behavior: none;
-}
-
-/* ================= CONTAINER ================= */
-
-.deposit-history-container {
-  width: 100%;
-  max-width: 480px;
-
-  height: 100%;
-  min-height: 0;
-
-  margin: 0 auto;
-
-  display: flex;
-  flex-direction: column;
-
-  overflow: hidden;
-}
-
-/* ================= FIXED HEADER ================= */
-
-.deposit-history-header {
-  position: relative;
-  z-index: 5;
-
-  flex: 0 0 auto;
-  width: 100%;
-
-  margin: 0 0 9px;
-  padding: 13px 14px;
-
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-
-  border-radius: 15px;
-
-  background: linear-gradient(
-    135deg,
-    #281317,
-    #100d0e
-  );
-
-  border: 1px solid rgba(255, 40, 65, 0.3);
-
-  box-shadow:
-    0 8px 25px rgba(0, 0, 0, 0.4),
-    inset 0 1px rgba(255, 255, 255, 0.04);
-
-  overflow: hidden;
-}
-
-.deposit-history-header::before {
-  content: "";
-
-  position: absolute;
-  top: 0;
-  left: 15%;
-
-  width: 70%;
-  height: 2px;
-
-  background: linear-gradient(
-    90deg,
-    transparent,
-    #ff304f,
-    #ff7185,
-    #ff304f,
-    transparent
-  );
-
-  box-shadow: 0 0 12px #ff304f;
-}
-
-.deposit-header-title {
-  min-width: 0;
-  flex: 1;
-}
-
-.deposit-header-title h1 {
-  margin: 0 0 5px;
-
-  font-size: 21px;
-  line-height: 1.2;
-  font-weight: 950;
-  letter-spacing: 0.5px;
-
-  background: linear-gradient(
-    135deg,
-    #ffffff,
-    #ff526b
-  );
-
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.deposit-total-count {
-  font-size: 11px;
-  font-weight: 700;
-  color: #c0b3b6;
-}
-
-/* HEADER ICON */
-
-.deposit-header-icon {
-  width: 43px;
-  height: 43px;
-  flex: 0 0 43px;
-
-  display: grid;
-  place-items: center;
-
-  border-radius: 12px;
-
-  background: rgba(255, 35, 65, 0.12);
-  border: 1px solid rgba(255, 45, 70, 0.35);
-
-  color: #ff526b;
-  font-size: 20px;
-
-  box-shadow: 0 0 18px rgba(255, 30, 60, 0.12);
-}
-
-/* ================= FIXED FILTER SECTION ================= */
-
-.deposit-filter-tabs {
-  position: relative;
-  z-index: 5;
-
-  flex: 0 0 auto;
-  width: 100%;
-
-  display: flex;
-  align-items: center;
-  gap: 7px;
-
-  margin: 0 0 10px;
-  padding: 6px;
-
-  background: linear-gradient(
-    145deg,
-    #1b1214,
-    #100d0e
-  );
-
-  border-radius: 12px;
-  border: 1px solid rgba(255, 65, 85, 0.2);
-
-  overflow-x: auto;
-  overflow-y: hidden;
-
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-x: contain;
-}
-
-.deposit-filter-tabs::-webkit-scrollbar {
-  display: none;
-}
-
-.deposit-filter-tab {
-  position: relative;
-
-  flex: 1 0 auto;
-  min-width: 75px;
-  height: 36px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  padding: 7px 12px;
-
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 9px;
-
-  background: #1b1718;
-  color: #aaa0a2;
-
-  font-family: inherit;
-  font-size: 11px;
-  font-weight: 850;
-
-  white-space: nowrap;
-  text-align: center;
-
-  cursor: pointer;
-  transition: all 0.22s ease;
-}
-
-.deposit-filter-tab:hover:not(.active) {
-  background: rgba(255, 40, 65, 0.09);
-  color: #ffffff;
-  border-color: rgba(255, 40, 65, 0.25);
-}
-
-.deposit-filter-tab.active {
-  background: linear-gradient(
-    135deg,
-    #e51d3d,
-    #a90020
-  );
-
-  color: #ffffff;
-
-  border-color: rgba(255, 100, 120, 0.35);
-
-  box-shadow:
-    0 5px 15px rgba(210, 0, 35, 0.25),
-    inset 0 1px rgba(255, 255, 255, 0.12);
-}
-
-.deposit-filter-tab:active {
-  transform: scale(0.97);
-}
-
-/* ================= MAIN CONTENT ================= */
-
-.deposit-main-content {
-  position: relative;
-  z-index: 1;
-
-  width: 100%;
-  min-width: 0;
-
-  flex: 1 1 0;
-  min-height: 0;
-
-  overflow-x: hidden;
-  overflow-y: auto;
-
-  padding: 0 1px 12px;
-
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-y: contain;
-
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-.deposit-main-content::-webkit-scrollbar {
-  display: none;
-}
-
-/* ================= HISTORY LIST ================= */
-
-.deposit-history-list {
-  width: 100%;
-
-  display: flex;
-  flex-direction: column;
-
-  gap: 10px;
-
-  padding: 2px 1px 15px;
-}
-
-/* ================= DEPOSIT CARD ================= */
-
-.deposit-history-card {
-  position: relative;
-
-  flex: 0 0 auto;
-  width: 100%;
-  min-width: 0;
-
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-
-  padding: 13px 14px;
-
-  border-radius: 14px;
-
-  background: linear-gradient(
-    150deg,
-    rgba(35, 17, 21, 0.98),
-    rgba(15, 13, 14, 0.99)
-  );
-
-  border: 1px solid rgba(255, 45, 70, 0.22);
-
-  box-shadow:
-    0 9px 22px rgba(0, 0, 0, 0.35),
-    inset 0 1px rgba(255, 255, 255, 0.025);
-
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.deposit-history-card:hover {
-  border-color: rgba(255, 45, 70, 0.48);
-
-  box-shadow:
-    0 10px 25px rgba(0, 0, 0, 0.45),
-    0 0 14px rgba(220, 0, 35, 0.08);
-}
-
-/* LEFT CONTENT */
-
-.deposit-card-left {
-  flex: 1;
-  min-width: 0;
-}
-
-/* AMOUNT */
-
-.deposit-amount-row {
-  display: flex;
-  align-items: center;
   flex-wrap: wrap;
-  gap: 7px;
-
-  margin-bottom: 6px;
+  gap: 8px;
 }
 
-.deposit-amount {
-  font-size: 19px;
-  line-height: 1.2;
-  font-weight: 950;
-
-  color: #ffbd57;
-
-  text-shadow: 0 0 12px rgba(255, 184, 77, 0.12);
-}
-
-/* STATUS DOT */
-
-.deposit-status-dot {
-  width: 8px;
-  height: 8px;
-  flex: 0 0 8px;
-
-  border-radius: 50%;
-}
-
-.deposit-status-dot.pending {
-  background: #60a5fa;
-  box-shadow: 0 0 8px rgba(96, 165, 250, 0.6);
-}
-
-.deposit-status-dot.approved {
-  background: #22c55e;
-  box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
-}
-
-.deposit-status-dot.rejected {
-  background: #ff304f;
-  box-shadow: 0 0 8px rgba(255, 48, 79, 0.6);
-}
-
-/* DATE */
-
-.deposit-date {
-  font-size: 11px;
-  font-weight: 500;
-
-  color: #a49a9d;
-
-  margin-bottom: 5px;
-  overflow-wrap: anywhere;
-}
-
-/* USER INFO */
-
-.deposit-user-info {
-  font-size: 11px;
-  font-weight: 600;
-
-  color: #e1dadd;
-
-  margin-bottom: 4px;
-
-  overflow-wrap: anywhere;
-}
-
-/* DEPOSIT ID */
-
-.deposit-deposit-id {
-  font-size: 10px;
-  font-weight: 500;
-
-  color: #888083;
-
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-
-/* STATUS BADGE */
-
-.deposit-status-badge-large {
-  flex: 0 0 auto;
-
-  min-width: 78px;
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  padding: 7px 10px;
-
-  border-radius: 999px;
-
-  font-size: 10px;
-  font-weight: 950;
-  letter-spacing: 0.4px;
-
-  text-align: center;
-  white-space: nowrap;
-}
-
-.deposit-status-badge-large.pending {
-  background: rgba(96, 165, 250, 0.10);
-  color: #75b5ff;
-  border: 1px solid rgba(96, 165, 250, 0.35);
-}
-
-.deposit-status-badge-large.approved {
-  background: rgba(34, 197, 94, 0.10);
-  color: #4ade80;
-  border: 1px solid rgba(34, 197, 94, 0.35);
-}
-
-.deposit-status-badge-large.rejected {
-  background: rgba(255, 48, 79, 0.10);
-  color: #ff637b;
-  border: 1px solid rgba(255, 48, 79, 0.35);
-}
-
-/* ================= LOADING ================= */
-
-.deposit-loading-container {
-  width: 100%;
-  min-height: 220px;
-
-  display: flex;
-  flex-direction: column;
-
-  justify-content: center;
-  align-items: center;
-
-  padding: 35px 20px;
-
-  text-align: center;
-
-  border-radius: 14px;
-
-  background: linear-gradient(
-    145deg,
-    #191112,
-    #100e0e
-  );
-
-  border: 1px solid rgba(255, 45, 70, 0.16);
-
-  color: #bcb3b5;
-}
-
-/* ================= EMPTY STATE ================= */
-
-.deposit-empty-state {
-  width: 100%;
-  min-height: 220px;
-
-  display: flex;
-  flex-direction: column;
-
-  justify-content: center;
-  align-items: center;
-
-  padding: 30px 18px;
-
-  text-align: center;
-
-  border-radius: 15px;
-
-  background: linear-gradient(
-    145deg,
-    #191112,
-    #100e0e
-  );
-
-  border: 1px dashed rgba(255, 55, 75, 0.28);
-}
-
-.deposit-empty-wallet {
-  width: 58px;
-  height: 58px;
-
-  display: grid;
-  place-items: center;
-
-  margin-bottom: 12px;
-
-  border-radius: 16px;
-
-  background: rgba(255, 40, 65, 0.12);
-  border: 1px solid rgba(255, 40, 65, 0.25);
-
-  font-size: 28px;
-}
-
-.deposit-empty-state h3 {
-  margin: 0 0 6px;
-
-  font-size: 16px;
-  font-weight: 900;
-
-  color: #ffffff;
-}
-
-.deposit-empty-sub {
-  max-width: 260px;
-
-  color: #a49a9d;
-
-  font-size: 11px;
-  line-height: 1.5;
-
-  margin: 8px 0 14px;
-}
-
-/* ================= SPINNER ================= */
-
-.deposit-spinner-large {
-  width: 39px;
-  height: 39px;
-
-  border: 3px solid rgba(255, 48, 79, 0.15);
-  border-top: 3px solid #ff304f;
-
-  border-radius: 50%;
-
-  animation: depositSpin 0.8s linear infinite;
-
-  margin-bottom: 15px;
-
-  box-shadow: 0 0 12px rgba(255, 48, 79, 0.12);
+.ca-spin-icon {
+  animation: depositSpin 0.85s linear infinite;
 }
 
 @keyframes depositSpin {
@@ -625,180 +18,298 @@ body {
   }
 }
 
-/* ================= ADD MONEY BUTTON ================= */
+/* Single-line responsive filter bar on mobile & desktop */
+.deposit-filter-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
 
-.deposit-add-money-btn {
+.deposit-filter-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.deposit-filter-tab {
+  flex: 0 0 auto;
   min-height: 40px;
-
-  padding: 10px 20px;
-
-  border: 1px solid rgba(255, 100, 120, 0.35);
-  border-radius: 9px;
-
-  background: linear-gradient(
-    135deg,
-    #e51d3d,
-    #a90020
-  );
-
-  color: #ffffff;
-
-  font-family: inherit;
-  font-size: 11px;
-  font-weight: 950;
-  letter-spacing: 0.5px;
-
+  padding: 8px 15px;
+  border-radius: 10px;
+  border: 1px solid var(--ca-border);
+  background: var(--ca-surface);
+  color: var(--ca-muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
-
-  box-shadow: 0 5px 15px rgba(210, 0, 35, 0.25);
-
-  transition: all 0.2s ease;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease, transform 0.16s ease;
 }
 
-.deposit-add-money-btn:hover {
-  filter: brightness(1.15);
-  box-shadow: 0 5px 20px rgba(255, 30, 65, 0.3);
+.deposit-filter-tab:hover {
+  color: #ffffff;
+  border-color: rgba(243, 38, 54, 0.35);
 }
 
-.deposit-add-money-btn:active {
-  transform: scale(0.97);
+.deposit-filter-tab.active {
+  border-color: var(--ca-crimson);
+  background: linear-gradient(135deg, rgba(243, 38, 54, 0.22), rgba(139, 16, 27, 0.18));
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(243, 38, 54, 0.18);
 }
 
-/* ================= LAPTOP / TABLET ================= */
-
-@media (min-width: 481px) {
-  .deposit-history-page {
-    top: 0;
-    bottom: 0;
-
-    left: 50%;
-    right: auto;
-
-    width: 100%;
-    max-width: 480px;
-
-    height: auto;
-
-    transform: translateX(-50%);
-
-    padding: 82px 12px 120px;
-
-    border-left: 1px solid rgba(255, 45, 70, 0.08);
-    border-right: 1px solid rgba(255, 45, 70, 0.08);
-
-    box-shadow: 0 0 40px rgba(0, 0, 0, 0.65);
-  }
-
-  .deposit-history-container {
-    max-width: 100%;
-  }
+.deposit-history-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 14px;
 }
 
-/* ================= MOBILE ================= */
+.deposit-skeleton {
+  height: 164px;
+  border-radius: 16px;
+}
 
-@media (max-width: 480px) {
-  .deposit-history-page {
-    top: 72px;
-    bottom: 110px;
+/* Premium Ledger Card */
+.deposit-history-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 16px;
+  background: linear-gradient(155deg, #18181c 0%, #111114 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
 
-    padding: 10px 7px 0;
-  }
+.deposit-history-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 3px;
+  background: rgba(255, 255, 255, 0.18);
+}
 
-  .deposit-history-header {
-    padding: 12px;
-    margin-bottom: 9px;
-  }
+.deposit-history-card.status-approved::before {
+  background: linear-gradient(180deg, #22c55e, #15803d);
+}
 
-  .deposit-header-title h1 {
-    font-size: 19px;
-  }
+.deposit-history-card.status-pending::before {
+  background: linear-gradient(180deg, #f59e0b, #b45309);
+}
 
+.deposit-history-card.status-rejected::before {
+  background: linear-gradient(180deg, #f32636, #8b101b);
+}
+
+.deposit-history-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.42);
+}
+
+.deposit-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.deposit-card-title-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.deposit-type-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  color: #ffffff;
+}
+
+.deposit-type-icon.approved {
+  background: rgba(34, 197, 94, 0.12);
+  border-color: rgba(34, 197, 94, 0.28);
+  color: #4ade80;
+}
+
+.deposit-type-icon.pending {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.28);
+  color: #fbbf24;
+}
+
+.deposit-type-icon.rejected {
+  background: rgba(243, 38, 54, 0.12);
+  border-color: rgba(243, 38, 54, 0.3);
+  color: #ff6b78;
+}
+
+.deposit-type-kicker {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--ca-muted);
+  margin-bottom: 2px;
+}
+
+.deposit-amount {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.1;
+}
+
+.deposit-status-badge-large {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.deposit-status-badge-large.approved {
+  background: rgba(34, 197, 94, 0.13);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.32);
+}
+
+.deposit-status-badge-large.pending {
+  background: rgba(245, 158, 11, 0.13);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.32);
+}
+
+.deposit-status-badge-large.rejected {
+  background: rgba(243, 38, 54, 0.14);
+  color: #ff6b78;
+  border: 1px solid rgba(243, 38, 54, 0.36);
+}
+
+.deposit-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: rgba(9, 9, 11, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.deposit-detail-cell {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.deposit-detail-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.69rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ca-muted);
+}
+
+.deposit-detail-value {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #f4f4f5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deposit-id-copy-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.deposit-copy-btn {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ca-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.deposit-copy-btn:hover {
+  color: #ffffff;
+  border-color: var(--ca-crimson);
+  background: rgba(243, 38, 54, 0.14);
+}
+
+@media (max-width: 640px) {
   .deposit-filter-tabs {
     gap: 6px;
-    margin-bottom: 9px;
-    padding: 5px;
+    margin-bottom: 16px;
   }
 
   .deposit-filter-tab {
-    min-width: 74px;
-    height: 35px;
-    padding: 7px 10px;
-    font-size: 10px;
-  }
-
-  .deposit-main-content {
-    padding-bottom: 10px;
+    flex: 1 0 auto;
+    min-height: 35px;
+    padding: 6px 10px;
+    font-size: 0.74rem;
+    text-align: center;
+    border-radius: 8px;
   }
 
   .deposit-history-list {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .deposit-history-card {
+    padding: 15px 15px 15px 17px;
+  }
+
+  .deposit-amount {
+    font-size: 1.32rem;
+  }
+
+  .deposit-detail-grid {
+    grid-template-columns: 1fr;
     gap: 9px;
-    padding-bottom: 15px;
-  }
-
-  .deposit-history-card {
     padding: 11px 12px;
-    border-radius: 12px;
-  }
-
-  .deposit-amount {
-    font-size: 17px;
-  }
-
-  .deposit-status-badge-large {
-    min-width: 72px;
-    padding: 6px 8px;
-    font-size: 9px;
   }
 }
-
-/* ================= SMALL MOBILE ================= */
-
-@media (max-width: 360px) {
-  .deposit-history-page {
-    padding-left: 6px;
-    padding-right: 6px;
-  }
-
-  .deposit-history-header {
-    padding: 10px;
-  }
-
-  .deposit-header-title h1 {
-    font-size: 17px;
-  }
-
-  .deposit-history-card {
-    gap: 6px;
-    padding: 10px;
-  }
-
-  .deposit-amount {
-    font-size: 16px;
-  }
-
-  .deposit-status-badge-large {
-    min-width: 65px;
-    padding: 6px;
-    font-size: 8px;
-  }
-
-  .deposit-filter-tab {
-    min-width: 68px;
-    font-size: 9px;
-  }
-
-  .deposit-date {
-    font-size: 10px;
-  }
-}
-
-/* ================= ACCESSIBILITY ================= */
 
 @media (prefers-reduced-motion: reduce) {
-  .deposit-history-page *,
-  .deposit-history-page *::before,
-  .deposit-history-page *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+  .ca-spin-icon {
+    animation: none;
   }
 }

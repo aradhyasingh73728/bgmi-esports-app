@@ -1,733 +1,388 @@
-import React, {
-  useEffect,
-  useState,
-  useCallback,
-} from "react";
-
+import React, { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-
+import { motion } from "framer-motion";
+import {
+  Receipt,
+  PlusCircle,
+  RefreshCw,
+  CheckCircle2,
+  Clock,
+  XCircle,
+  AlertTriangle,
+  ArrowDownLeft,
+  Copy,
+  Check,
+  User,
+  CalendarClock,
+  Hash,
+} from "lucide-react";
+import { useToast } from "../context/ToastContext";
+import {
+  getStoredSession,
+  getAuthToken,
+  clearStoredSession,
+} from "../utils/security";
 import "./DepositHistory.css";
-
-/* ============================= API ============================= */
 
 const DEPOSIT_API =
   window.location.hostname === "localhost"
     ? "http://localhost:5002"
     : "https://deposit-and-join-tournament-server-5002.onrender.com";
 
-/* ============================= AUTH TOKEN ============================= */
-
-// ✅ CHANGED: login page token ko "backend_token" naam se save karta hai
-const getAuthToken = () => {
-  try {
-    const storedUser = localStorage.getItem("bgmi_user");
-
-    if (!storedUser) return "";
-
-    const parsedUser = JSON.parse(storedUser);
-
-    return String(
-      parsedUser?.backend_token ||
-      parsedUser?.user?.backend_token ||
-      parsedUser?.token ||
-      parsedUser?.user?.token ||
-      ""
-    ).trim();
-  } catch (error) {
-    return "";
-  }
-};
-
-/* ============================= FORMAT DATE ============================= */
-
 const formatIndianTime = (utcDate) => {
   if (!utcDate) return "—";
-
   const date = new Date(utcDate);
-
-  if (Number.isNaN(date.getTime())) {
-    return "—";
-  }
-
+  if (Number.isNaN(date.getTime())) return "—";
   return date.toLocaleString("en-IN", {
     timeZone: "Asia/Kolkata",
-
     day: "2-digit",
     month: "short",
     year: "numeric",
-
     hour: "2-digit",
     minute: "2-digit",
-
     hour12: true,
   });
 };
 
-/* ============================= COMPONENT ============================= */
-
 const DepositHistory = () => {
   const navigate = useNavigate();
-
-  /* ============================= STATE ============================= */
+  const toast = useToast();
 
   const [deposits, setDeposits] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("all");
   const [error, setError] = useState("");
+  const [copiedId, setCopiedId] = useState("");
 
-  /* ============================= LOAD DEPOSITS ============================= */
-
-  const loadDeposits = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError("");
-
-      /* ============================================================
-         GET LOGGED-IN USER
-         ============================================================ */
-
-      const storedUser =
-        localStorage.getItem("bgmi_user");
-
-      if (!storedUser) {
-        setDeposits([]);
-
-        navigate("/login", {
-          replace: true,
-        });
-
-        return;
-      }
-
-      /* ============================================================
-         PARSE USER SESSION
-         ============================================================ */
-
-      let user;
-
+  const loadDeposits = useCallback(
+    async (silent = false) => {
       try {
-        user = JSON.parse(storedUser);
-      } catch (parseError) {
-        console.error(
-          "❌ USER JSON ERROR:",
-          parseError
-        );
+        if (!silent) setLoading(true);
+        if (!silent) setError("");
 
-        localStorage.removeItem("bgmi_user");
-        setDeposits([]);
+        const session = getStoredSession();
+        const profileId = session?.profile_id || session?.user?.profile_id;
+        const token = getAuthToken();
 
-        navigate("/login", {
-          replace: true,
-        });
+        if (!session || !profileId || !token) {
+          clearStoredSession();
+          setDeposits([]);
+          navigate("/login", { replace: true });
+          return;
+        }
 
-        return;
-      }
-
-      /* ============================================================
-         GET PROFILE ID
-         ============================================================ */
-
-      const profileId =
-        user?.profile_id ||
-        user?.user?.profile_id;
-
-      if (!profileId) {
-        console.error(
-          "❌ PROFILE ID MISSING"
-        );
-
-        localStorage.removeItem("bgmi_user");
-        setDeposits([]);
-
-        navigate("/login", {
-          replace: true,
-        });
-
-        return;
-      }
-
-      const cleanProfileId =
-        String(profileId).trim();
-
-      /* ============================================================
-         GET LOGIN TOKEN
-         ============================================================ */
-
-      const token = getAuthToken();
-
-      if (!token) {
-        console.error("❌ AUTH TOKEN MISSING");
-
-        localStorage.removeItem("bgmi_user");
-        setDeposits([]);
-
-        navigate("/login", {
-          replace: true,
-        });
-
-        return;
-      }
-
-      console.log(
-        "👤 Loading deposits for:",
-        cleanProfileId
-      );
-
-      /* ============================================================
-         BACKEND REQUEST
-
-         IMPORTANT:
-         Backend ab token se user pehchanta hai aur sirf usi
-         profile ke deposits return karta hai.
-         Timestamp query ko fresh rakhta hai.
-         ============================================================ */
-
-      const url =
-        `${DEPOSIT_API}/api/deposits` +
-        `?profileId=${encodeURIComponent(
+        const cleanProfileId = String(profileId).trim();
+        const url = `${DEPOSIT_API}/api/deposits?profileId=${encodeURIComponent(
           cleanProfileId
-        )}` +
-        `&_=${Date.now()}`;
+        )}&_=${Date.now()}`;
 
-      const response = await fetch(url, {
-        method: "GET",
-        cache: "no-store",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      /* ============================================================
-         SESSION EXPIRED / INVALID TOKEN
-         ============================================================ */
-
-      if (response.status === 401) {
-        console.error("❌ SESSION EXPIRED (401)");
-
-        localStorage.removeItem("bgmi_user");
-        setDeposits([]);
-
-        navigate("/login", {
-          replace: true,
+        const response = await fetch(url, {
+          method: "GET",
+          cache: "no-store",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         });
 
-        return;
-      }
+        if (response.status === 401) {
+          clearStoredSession();
+          setDeposits([]);
+          navigate("/login", { replace: true });
+          return;
+        }
 
-      /* ============================================================
-         RESPONSE CHECK
-         ============================================================ */
+        if (!response.ok) {
+          throw new Error(`Server error (${response.status})`);
+        }
 
-      if (!response.ok) {
-        throw new Error(
-          `Server error (${response.status})`
-        );
-      }
-
-      let data;
-
-      try {
-        data = await response.json();
-      } catch (jsonError) {
-        console.error(
-          "❌ INVALID JSON RESPONSE:",
-          jsonError
-        );
-
-        throw new Error(
-          "Invalid server response"
-        );
-      }
-
-      /* ============================================================
-         GET DEPOSITS
-         ============================================================ */
-
-      let allDeposits =
-        Array.isArray(data?.deposits)
-          ? data.deposits
-          : [];
-
-      /* ============================================================
-         EXTRA FRONTEND SAFETY
-
-         Backend already profile_id filter kar raha hai.
-         Ye second check accidental wrong data ko UI me show
-         hone se rokta hai.
-         ============================================================ */
-
-      allDeposits =
-        allDeposits.filter((deposit) => {
-          const depositProfileId =
-            String(
-              deposit?.profile_id ?? ""
-            ).trim();
-
-          const sameProfile =
-            depositProfileId ===
-            cleanProfileId;
-
-          const isVisible =
-            deposit?.visible !== false;
-
-          return (
-            sameProfile &&
-            isVisible
-          );
+        const data = await response.json().catch(() => {
+          throw new Error("Invalid server response.");
         });
 
-      /* ============================================================
-         SORT NEWEST FIRST
-         ============================================================ */
+        let allDeposits = Array.isArray(data?.deposits) ? data.deposits : [];
 
-      allDeposits.sort((a, b) => {
-        const dateA =
-          new Date(a?.date).getTime();
+        allDeposits = allDeposits.filter((deposit) => {
+          const depositProfileId = String(deposit?.profile_id ?? "").trim();
+          return depositProfileId === cleanProfileId && deposit?.visible !== false;
+        });
 
-        const dateB =
-          new Date(b?.date).getTime();
+        allDeposits.sort(
+          (a, b) => new Date(b?.date || 0).getTime() - new Date(a?.date || 0).getTime()
+        );
 
-        return dateB - dateA;
-      });
-
-      /* ============================================================
-         DEBUG
-         ============================================================ */
-
-      console.log(
-        "📋 Deposits loaded:",
-        allDeposits.length
-      );
-
-      console.log(
-        "📋 Deposit list:",
-        allDeposits.map(
-          (deposit) => ({
-            amount:
-              deposit?.amount,
-
-            status:
-              deposit?.status,
-
-            profile_id:
-              deposit?.profile_id,
-
-            deposit_id:
-              deposit?.deposit_id,
-          })
-        )
-      );
-
-      /* ============================================================
-         SAVE STATE
-         ============================================================ */
-
-      setDeposits(allDeposits);
-
-    } catch (err) {
-      console.error(
-        "❌ DEPOSIT HISTORY ERROR:",
-        err
-      );
-
-      setError(
-        err?.message ||
-          "Failed to load deposit history"
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [navigate]);
-
-  /* ============================= INITIAL LOAD ============================= */
+        setDeposits(allDeposits);
+        setError("");
+      } catch (err) {
+        if (!silent) {
+          setError(err?.message || "Failed to load deposit history.");
+        }
+      } finally {
+        if (!silent) setLoading(false);
+      }
+    },
+    [navigate]
+  );
 
   useEffect(() => {
-    loadDeposits();
+    loadDeposits(false);
+
+    const interval = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        loadDeposits(true);
+      }
+    }, 15000);
+
+    const onFocusOrOnline = () => {
+      if (document.visibilityState === "visible") {
+        loadDeposits(true);
+      }
+    };
+
+    document.addEventListener("visibilitychange", onFocusOrOnline);
+    window.addEventListener("online", onFocusOrOnline);
+
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", onFocusOrOnline);
+      window.removeEventListener("online", onFocusOrOnline);
+    };
   }, [loadDeposits]);
 
-  /* ============================= FILTER ============================= */
-
-  const filteredDeposits =
-    deposits.filter((deposit) => {
-      if (filter === "all") {
-        return true;
-      }
-
-      return (
-        deposit?.status ===
-        filter
-      );
-    });
-
-  /* ============================= STATUS COUNT ============================= */
-
-  const getStatusCount = (status) => {
-    return deposits.filter(
-      (deposit) =>
-        deposit?.status === status
-    ).length;
+  const handleCopy = async (id, label = "Deposit ID") => {
+    if (!id) return;
+    try {
+      await navigator.clipboard.writeText(String(id));
+      setCopiedId(String(id));
+      toast.success(`${label} copied`);
+      window.setTimeout(() => setCopiedId(""), 1800);
+    } catch {
+      toast.info(`${label}: ${id}`);
+    }
   };
 
-  /* ============================= REFRESH ============================= */
+  const normalizeStatus = (status) =>
+    String(status || "pending").trim().toLowerCase();
 
-  const refreshHistory = () => {
-    loadDeposits();
-  };
+  const filteredDeposits = deposits.filter((deposit) =>
+    filter === "all" ? true : normalizeStatus(deposit?.status) === filter
+  );
 
-  /* ============================= LOADING STATE ============================= */
-
-  if (loading) {
-    return (
-      <div className="deposit-history-page">
-        <div className="deposit-history-container">
-
-          <div className="deposit-history-header">
-            <div className="deposit-header-title">
-
-              <h1>
-                🧾 My Deposit History
-              </h1>
-
-              <div className="deposit-total-count">
-                Loading...
-              </div>
-
-            </div>
-          </div>
-
-          <div className="deposit-filter-tabs">
-
-            <button className="deposit-filter-tab active">
-              All
-            </button>
-
-            <button className="deposit-filter-tab">
-              Pending
-            </button>
-
-            <button className="deposit-filter-tab">
-              Approved
-            </button>
-
-            <button className="deposit-filter-tab">
-              Rejected
-            </button>
-
-          </div>
-
-          <div className="deposit-main-content">
-
-            <div className="deposit-empty-state">
-
-              <h3>
-                🔄 Loading deposit history...
-              </h3>
-
-            </div>
-
-          </div>
-
-        </div>
-      </div>
-    );
-  }
-
-  /* ============================= ERROR STATE ============================= */
-
-  if (error) {
-    return (
-      <div className="deposit-history-page">
-        <div className="deposit-history-container">
-
-          <div className="deposit-history-header">
-            <div className="deposit-header-title">
-
-              <h1>
-                🧾 My Deposit History
-              </h1>
-
-              <div className="deposit-total-count">
-                Error loading
-              </div>
-
-            </div>
-          </div>
-
-          <div className="deposit-filter-tabs">
-
-            <button className="deposit-filter-tab active">
-              All
-            </button>
-
-            <button className="deposit-filter-tab">
-              Pending
-            </button>
-
-            <button className="deposit-filter-tab">
-              Approved
-            </button>
-
-            <button className="deposit-filter-tab">
-              Rejected
-            </button>
-
-          </div>
-
-          <div className="deposit-main-content">
-
-            <div className="deposit-empty-state">
-
-              <h3>
-                ⚠️ {error}
-              </h3>
-
-              <button
-                onClick={
-                  refreshHistory
-                }
-                className="deposit-add-money-btn"
-              >
-                🔁 Retry
-              </button>
-
-            </div>
-
-          </div>
-
-        </div>
-      </div>
-    );
-  }
-
-  /* ============================= MAIN UI ============================= */
+  const getStatusCount = (status) =>
+    deposits.filter((deposit) => normalizeStatus(deposit?.status) === status).length;
 
   return (
-    <div className="deposit-history-page">
-
-      <div className="deposit-history-container">
-
-        {/* ============================= HEADER ============================= */}
-
-        <div className="deposit-history-header">
-
-          <div className="deposit-header-title">
-
-            <h1>
-              🧾 My Deposit History
-            </h1>
-
-            <div className="deposit-total-count">
-              Total: {deposits.length} deposits
-            </div>
-
-          </div>
-
+    <div className="ca-page-shell deposit-history-page">
+      <header className="ca-page-header">
+        <div>
+          <span className="ca-page-eyebrow">
+            <Receipt size={14} /> TRANSACTION LEDGER
+          </span>
+          <h1 className="ca-page-title">Deposit History</h1>
+          <p className="ca-page-subtitle">
+            Track UPI deposit requests, verification status, and reference IDs.
+          </p>
         </div>
 
-        {/* ============================= FILTER TABS ============================= */}
-
-        <div className="deposit-filter-tabs">
-
+        <div className="deposit-header-actions">
           <button
-            className={`deposit-filter-tab ${
-              filter === "all"
-                ? "active"
-                : ""
-            }`}
-            onClick={() =>
-              setFilter("all")
-            }
+            type="button"
+            className="ca-btn-secondary"
+            onClick={() => loadDeposits(false)}
+            disabled={loading}
           >
-            All ({deposits.length})
+            <RefreshCw size={15} className={loading ? "ca-spin-icon" : ""} />
+            <span>{loading ? "Syncing" : "Refresh"}</span>
           </button>
-
           <button
-            className={`deposit-filter-tab ${
-              filter === "pending"
-                ? "active"
-                : ""
-            }`}
-            onClick={() =>
-              setFilter("pending")
-            }
+            type="button"
+            className="ca-btn-primary"
+            onClick={() => navigate("/deposit")}
           >
-            Pending (
-            {getStatusCount("pending")}
-            )
+            <PlusCircle size={15} />
+            <span>Add Money</span>
           </button>
-
-          <button
-            className={`deposit-filter-tab ${
-              filter === "approved"
-                ? "active"
-                : ""
-            }`}
-            onClick={() =>
-              setFilter("approved")
-            }
-          >
-            Approved (
-            {getStatusCount("approved")}
-            )
-          </button>
-
-          <button
-            className={`deposit-filter-tab ${
-              filter === "rejected"
-                ? "active"
-                : ""
-            }`}
-            onClick={() =>
-              setFilter("rejected")
-            }
-          >
-            Rejected (
-            {getStatusCount("rejected")}
-            )
-          </button>
-
         </div>
+      </header>
 
-        {/* ============================= CONTENT ============================= */}
-
-        <div className="deposit-main-content">
-
-          {filteredDeposits.length ===
-          0 ? (
-
-            <div className="deposit-empty-state">
-
-              <div className="deposit-empty-wallet">
-                💰
-              </div>
-
-              <h3>
-                No {filter} deposits found
-              </h3>
-
-              <p className="deposit-empty-sub">
-                💡 Your deposit history is empty for this filter.
-              </p>
-
-              <button
-                onClick={() =>
-                  navigate("/deposit")
-                }
-                className="deposit-add-money-btn"
-              >
-                ➕ Add Money
-              </button>
-
-            </div>
-
-          ) : (
-
-            <div className="deposit-history-list">
-
-              {filteredDeposits.map(
-                (
-                  deposit,
-                  index
-                ) => {
-
-                  const status =
-                    deposit?.status ||
-                    "pending";
-
-                  return (
-                    <div
-                      key={
-                        deposit?.id ||
-                        deposit?.deposit_id ||
-                        index
-                      }
-                      className="deposit-history-card"
-                    >
-
-                      <div className="deposit-card-left">
-
-                        {/* ============================= AMOUNT ============================= */}
-
-                        <div className="deposit-amount-row">
-
-                          <span className="deposit-amount">
-                            ₹
-                            {Number(
-                              deposit?.amount ||
-                                0
-                            ).toLocaleString(
-                              "en-IN"
-                            )}
-                          </span>
-
-                          <span
-                            className={`deposit-status-dot ${status}`}
-                          />
-
-                        </div>
-
-                        {/* ============================= DATE ============================= */}
-
-                        <div className="deposit-details-row">
-
-                          <span className="deposit-date">
-                            {formatIndianTime(
-                              deposit?.date
-                            )}
-                          </span>
-
-                        </div>
-
-                        {/* ============================= USER NAME ============================= */}
-
-                        <div className="deposit-user-info">
-                          👤{" "}
-                          {deposit?.name ||
-                            "Unknown"}
-                        </div>
-
-                        {/* ============================= DEPOSIT ID ============================= */}
-
-                        <div className="deposit-deposit-id">
-
-                          🆔 Deposit ID:{" "}
-
-                          <b>
-                            {deposit?.deposit_id ||
-                              "—"}
-                          </b>
-
-                        </div>
-
-                      </div>
-
-                      {/* ============================= STATUS ============================= */}
-
-                      <div
-                        className={`deposit-status-badge-large ${status}`}
-                      >
-
-                        {status === "approved"
-                          ? "✅ Approved"
-                          : status === "pending"
-                          ? "⏳ Pending"
-                          : "❌ Rejected"}
-
-                      </div>
-
-                    </div>
-                  );
-                }
-              )}
-
-            </div>
-
-          )}
-
-        </div>
-
+      <div className="deposit-filter-tabs" role="tablist" aria-label="Filter deposits by status">
+        {[
+          { key: "all", label: `All (${deposits.length})` },
+          { key: "pending", label: `Pending (${getStatusCount("pending")})` },
+          { key: "approved", label: `Approved (${getStatusCount("approved")})` },
+          { key: "rejected", label: `Rejected (${getStatusCount("rejected")})` },
+        ].map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            role="tab"
+            aria-selected={filter === tab.key}
+            className={`deposit-filter-tab ${filter === tab.key ? "active" : ""}`}
+            onClick={() => setFilter(tab.key)}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
 
+      {loading ? (
+        <div className="deposit-history-list">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="ca-skeleton deposit-skeleton" />
+          ))}
+        </div>
+      ) : error ? (
+        <div className="ca-error-state">
+          <div className="ca-empty-icon">
+            <AlertTriangle size={24} />
+          </div>
+          <h3>Unable to Load Deposits</h3>
+          <p>{error}</p>
+          <button type="button" className="ca-btn-primary" onClick={() => loadDeposits(false)}>
+            Retry
+          </button>
+        </div>
+      ) : filteredDeposits.length === 0 ? (
+        <div className="ca-empty-state">
+          <div className="ca-empty-icon">
+            <Receipt size={24} />
+          </div>
+          <h3>No {filter === "all" ? "" : filter} Deposits Found</h3>
+          <p>Submit a UPI deposit to fund your Crimson Arena wallet.</p>
+          <button
+            type="button"
+            className="ca-btn-primary"
+            onClick={() => navigate("/deposit")}
+          >
+            <PlusCircle size={15} />
+            <span>Add Money</span>
+          </button>
+        </div>
+      ) : (
+        <div className="deposit-history-list">
+          {filteredDeposits.map((deposit, index) => {
+            const rawStatus = String(deposit?.status || "pending").toLowerCase();
+            const status = ["approved", "pending", "rejected"].includes(rawStatus)
+              ? rawStatus
+              : "pending";
+            const refId = deposit?.deposit_id || deposit?.id || "";
+            const utrRef = deposit?.utr || deposit?.utr_number || "";
+            const amount = Number(deposit?.amount || 0);
+
+            return (
+              <motion.article
+                key={deposit?.id || deposit?.deposit_id || index}
+                className={`deposit-history-card status-${status}`}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.22, delay: Math.min(index * 0.04, 0.2) }}
+              >
+                <div className="deposit-card-top">
+                  <div className="deposit-card-title-group">
+                    <div className={`deposit-type-icon ${status}`}>
+                      <ArrowDownLeft size={19} />
+                    </div>
+                    <div>
+                      <span className="deposit-type-kicker">UPI WALLET DEPOSIT</span>
+                      <div className="deposit-amount ca-mono">
+                        +₹{amount.toLocaleString("en-IN")}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className={`deposit-status-badge-large ${status}`}>
+                    {status === "approved" ? (
+                      <>
+                        <CheckCircle2 size={14} />
+                        <span>Approved</span>
+                      </>
+                    ) : status === "rejected" ? (
+                      <>
+                        <XCircle size={14} />
+                        <span>Rejected</span>
+                      </>
+                    ) : (
+                      <>
+                        <Clock size={14} />
+                        <span>Pending</span>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                <div className="deposit-detail-grid">
+                  <div className="deposit-detail-cell">
+                    <span className="deposit-detail-label">
+                      <User size={12} /> Account Holder
+                    </span>
+                    <strong className="deposit-detail-value">
+                      {deposit?.name || "Account Holder"}
+                    </strong>
+                  </div>
+
+                  <div className="deposit-detail-cell">
+                    <span className="deposit-detail-label">
+                      <CalendarClock size={12} /> Submitted (IST)
+                    </span>
+                    <strong className="deposit-detail-value">
+                      {formatIndianTime(deposit?.date)}
+                    </strong>
+                  </div>
+
+                  <div className="deposit-detail-cell">
+                    <span className="deposit-detail-label">
+                      <Hash size={12} /> Reference ID
+                    </span>
+                    <div className="deposit-id-copy-row">
+                      <strong className="deposit-detail-value ca-mono">
+                        {refId ? String(refId) : "—"}
+                      </strong>
+                      {refId && (
+                        <button
+                          type="button"
+                          className="deposit-copy-btn"
+                          onClick={() => handleCopy(refId, "Deposit ID")}
+                          aria-label="Copy Deposit Reference ID"
+                        >
+                          {copiedId === String(refId) ? (
+                            <Check size={13} />
+                          ) : (
+                            <Copy size={13} />
+                          )}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {utrRef && (
+                    <div className="deposit-detail-cell">
+                      <span className="deposit-detail-label">
+                        <Receipt size={12} /> UTR Number
+                      </span>
+                      <div className="deposit-id-copy-row">
+                        <strong className="deposit-detail-value ca-mono">
+                          {String(utrRef)}
+                        </strong>
+                        <button
+                          type="button"
+                          className="deposit-copy-btn"
+                          onClick={() => handleCopy(utrRef, "UTR Number")}
+                          aria-label="Copy UTR Number"
+                        >
+                          {copiedId === String(utrRef) ? (
+                            <Check size={13} />
+                          ) : (
+                            <Copy size={13} />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </motion.article>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };

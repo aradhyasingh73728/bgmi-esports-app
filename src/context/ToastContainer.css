@@ -1,0 +1,114 @@
+.crimson-toast-region {
+  position: fixed;
+  top: 76px;
+  right: 16px;
+  z-index: 99998;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: min(380px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.crimson-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 14px;
+  border-radius: 10px;
+  background: rgba(23, 23, 25, 0.96);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 3px solid #f32636;
+  color: #ffffff;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+  animation: toastSlideIn 0.22s ease-out;
+}
+
+.crimson-toast-success {
+  border-left-color: #22c55e;
+}
+
+.crimson-toast-success .crimson-toast-icon {
+  color: #22c55e;
+}
+
+.crimson-toast-error {
+  border-left-color: #f32636;
+}
+
+.crimson-toast-error .crimson-toast-icon {
+  color: #f32636;
+}
+
+.crimson-toast-warning {
+  border-left-color: #f59e0b;
+}
+
+.crimson-toast-warning .crimson-toast-icon {
+  color: #f59e0b;
+}
+
+.crimson-toast-info {
+  border-left-color: #38bdf8;
+}
+
+.crimson-toast-info .crimson-toast-icon {
+  color: #38bdf8;
+}
+
+.crimson-toast-icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  margin-top: 1px;
+}
+
+.crimson-toast-message {
+  flex: 1;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: #f4f4f5;
+  font-weight: 500;
+}
+
+.crimson-toast-close {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #a5a5a5;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.crimson-toast-close:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 640px) {
+  .crimson-toast-region {
+    top: 66px;
+    left: 12px;
+    right: 12px;
+    max-width: none;
+  }
+}

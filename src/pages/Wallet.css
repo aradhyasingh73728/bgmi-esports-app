@@ -1,533 +1,153 @@
-
-/* =====================================================
-   WALLET - COMPACT BLACK & RED ESPORTS THEME
-   Mobile Friendly | Laptop Centered | No Blue
-===================================================== */
-
-/* ================= VARIABLES ================= */
-
-:root {
-  --bg-main: #080808;
-  --bg-card: #111010;
-  --bg-alt: #171313;
-
-  --text-main: #ffffff;
-  --text-muted: #a3a3a3;
-
-  --accent-red: #ef2929;
-  --accent-red-dark: #b91c1c;
-
-  --accent-green: #22c55e;
-  --accent-gold: #fbbf24;
-  --accent-orange: #fb923c;
-}
-
-/* ================= GLOBAL ================= */
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-/* ================= WALLET PAGE ================= */
-
 .wallet-container {
-  position: absolute;
-  top: 72px;
-  left: 0;
-  right: 0;
-  bottom: 110px;
-
   width: 100%;
-  min-height: 0;
-
-  background: #080808;
-  color: var(--text-main);
-
-  overflow-y: auto;
-  overflow-x: hidden;
-
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
-
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-
-  font-family: system-ui, -apple-system, sans-serif;
-
-  padding: 12px 10px 20px;
-  margin: 0;
 }
-
-.wallet-container::-webkit-scrollbar {
-  display: none;
-}
-
-/* ================= HEADER ================= */
-
-.wallet-header {
-  text-align: center;
-  margin-bottom: 14px;
-  padding: 10px 8px;
-}
-
-.header-left h1 {
-  font-size: 23px;
-  font-weight: 800;
-  margin: 0 0 5px;
-
-  color: #ffffff;
-  letter-spacing: 0.5px;
-
-  text-transform: uppercase;
-}
-
-.header-left h1::after {
-  content: "";
-  display: block;
-
-  width: 45px;
-  height: 3px;
-
-  background: var(--accent-red);
-  border-radius: 5px;
-
-  margin: 7px auto 0;
-}
-
-.header-left p {
-  font-size: 12px;
-  color: var(--text-muted);
-  margin: 0;
-}
-
-/* ================= MAIN CONTENT ================= */
-
-.main-content {
-  width: 100%;
-  max-width: 100%;
-
-  display: flex;
-  flex-direction: column;
-
-  gap: 12px;
-  padding-bottom: 20px;
-}
-
-/* ================= BALANCE CARD ================= */
 
 .balance-card {
-  position: relative;
-  overflow: hidden;
-
-  background: linear-gradient(
-    145deg,
-    #191010 0%,
-    #110d0d 55%,
-    #0c0c0c 100%
-  );
-
-  border: 1px solid rgba(239, 41, 41, 0.35);
-  border-radius: 15px;
-
-  padding: 20px 14px;
-
-  text-align: center;
-
-  box-shadow:
-    0 5px 18px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.025);
-}
-
-.balance-card::before {
-  content: "";
-  position: absolute;
-
-  top: 0;
-  left: 15%;
-  right: 15%;
-
-  height: 2px;
-
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--accent-red),
-    transparent
-  );
-}
-
-.balance-info {
-  margin-bottom: 17px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 26px;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at top right, rgba(243, 38, 54, 0.2), transparent 55%),
+    linear-gradient(135deg, #1b1b1f 0%, #111114 100%);
+  border: 1px solid rgba(243, 38, 54, 0.36);
+  margin-bottom: 20px;
 }
 
 .balance-label {
-  font-size: 11px;
-  color: var(--text-muted);
-
-  margin: 0 0 9px;
-
-  font-weight: 700;
-  letter-spacing: 1px;
-  text-transform: uppercase;
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--ca-muted);
+  margin-bottom: 6px;
 }
 
 .balance-amount {
-  font-size: 34px;
-  font-weight: 900;
-
+  font-size: clamp(2.1rem, 5vw, 3rem);
+  font-weight: 800;
   color: #ffffff;
-
-  margin: 0 0 7px;
-  line-height: 1.1;
-
-  overflow-wrap: anywhere;
-  text-shadow: 0 0 14px rgba(239, 41, 41, 0.2);
+  line-height: 1.05;
 }
 
 .profile-id {
-  font-size: 11px;
-  color: #999999;
-  margin: 0;
+  margin: 8px 0 0;
+  font-size: 0.78rem;
+  color: var(--ca-muted);
 }
-
-/* ================= QUICK ACTION BUTTONS ================= */
 
 .balance-actions {
   display: flex;
-  align-items: stretch;
-
-  gap: 8px;
-  flex-wrap: nowrap;
-
-  width: 100%;
+  flex-wrap: wrap;
+  gap: 10px;
 }
-
-.quick-action {
-  flex: 1 1 0;
-  min-width: 0;
-
-  padding: 12px 5px;
-
-  border-radius: 9px;
-  border: 1px solid transparent;
-
-  font-size: 12px;
-  font-weight: 800;
-
-  cursor: pointer;
-
-  transition:
-    transform 0.2s ease,
-    filter 0.2s ease,
-    background 0.2s ease;
-
-  text-align: center;
-  line-height: 1.3;
-
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-.quick-action:active {
-  transform: scale(0.95);
-  filter: brightness(0.9);
-}
-
-/* DEPOSIT */
-
-.deposit-quick {
-  background: linear-gradient(135deg, #e52b2b, #a80f0f);
-  color: #ffffff;
-
-  border-color: rgba(255, 80, 80, 0.35);
-}
-
-/* WITHDRAW */
-
-.withdraw-quick {
-  background: #171111;
-  color: #ff7777;
-
-  border-color: rgba(239, 41, 41, 0.55);
-}
-
-/* HISTORY */
-
-.history-quick {
-  background: #171111;
-  color: #ffffff;
-
-  border-color: rgba(255, 255, 255, 0.15);
-}
-
-/* ================= STATS GRID ================= */
 
 .stats-grid {
-  display: flex;
-  align-items: stretch;
-
-  gap: 8px;
-  flex-wrap: wrap;
-
-  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
 }
-
-/* ================= STAT CARD ================= */
 
 .stat-card {
-  position: relative;
-  overflow: hidden;
-
-  background: linear-gradient(
-    145deg,
-    #171313,
-    #100e0e
-  );
-
-  border-radius: 11px;
-
-  padding: 13px 8px;
-
-  border: 1px solid rgba(255, 255, 255, 0.08);
-
-  flex: 1 1 0;
-  min-width: 90px;
-
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-
-  gap: 7px;
-
-  transition:
-    transform 0.2s ease,
-    border-color 0.2s ease;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 14px;
+  background: var(--ca-surface);
+  border: 1px solid var(--ca-border);
 }
-
-.stat-card:active {
-  transform: scale(0.97);
-  border-color: rgba(239, 41, 41, 0.5);
-}
-
-/* ================= STAT ICON ================= */
 
 .stat-icon {
-  font-size: 20px;
-
-  width: 36px;
-  height: 36px;
-
-  display: flex;
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-
-  border-radius: 9px;
-
-  background: rgba(239, 41, 41, 0.12);
-  color: #ff5555;
-
-  border: 1px solid rgba(239, 41, 41, 0.18);
+  flex-shrink: 0;
 }
 
-/* ================= STAT TEXT ================= */
+.stat-icon.icon-green {
+  background: rgba(34, 197, 94, 0.14);
+  color: #4ade80;
+}
+
+.stat-icon.icon-amber {
+  background: rgba(245, 158, 11, 0.14);
+  color: #fbbf24;
+}
+
+.stat-icon.icon-red {
+  background: rgba(243, 38, 54, 0.14);
+  color: #ff6b78;
+}
 
 .stat-card p {
-  font-size: 10px;
-  color: var(--text-muted);
-
   margin: 0;
-  text-align: center;
+  font-size: 0.78rem;
+  color: var(--ca-muted);
 }
 
 .stat-card strong {
-  font-size: 16px;
-  font-weight: 800;
-
+  display: block;
+  margin-top: 4px;
+  font-size: 1.35rem;
   color: #ffffff;
-  text-align: center;
-
-  overflow-wrap: anywhere;
 }
 
-/* ================= LOADING ================= */
+.wallet-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
 
-.loading-fullscreen {
-  position: fixed;
-
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-
-  background: #080808;
-
+.wallet-shortcut-card {
   display: flex;
-  flex-direction: column;
-
-  justify-content: center;
   align-items: center;
-
-  z-index: 9999;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--ca-surface);
+  border: 1px solid var(--ca-border);
+  color: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.18s ease, transform 0.18s ease;
 }
 
-.spinner-large {
-  width: 40px;
-  height: 40px;
-
-  border: 3px solid rgba(239, 41, 41, 0.2);
-  border-top: 3px solid var(--accent-red);
-
-  border-radius: 50%;
-
-  animation: wallet-spin 1s linear infinite;
+.wallet-shortcut-card:hover {
+  border-color: rgba(243, 38, 54, 0.42);
+  transform: translateY(-2px);
 }
 
-@keyframes wallet-spin {
-  0% {
-    transform: rotate(0deg);
-  }
-
-  100% {
-    transform: rotate(360deg);
-  }
+.wallet-shortcut-card svg {
+  color: var(--ca-crimson);
+  flex-shrink: 0;
 }
 
-/* ================= LAPTOP ================= */
-
-@media (min-width: 481px) {
-  .wallet-container {
-    width: 100%;
-    max-width: 460px;
-
-    left: 50%;
-    right: auto;
-
-    transform: translateX(-50%);
-
-    top: 72px;
-    bottom: 20px;
-
-    padding: 20px 14px;
-
-    border-left: 1px solid rgba(239, 41, 41, 0.12);
-    border-right: 1px solid rgba(239, 41, 41, 0.12);
-
-    border-radius: 12px;
-  }
-
-  .wallet-header {
-    margin-bottom: 18px;
-  }
-
-  .header-left h1 {
-    font-size: 25px;
-  }
-
-  .balance-card {
-    padding: 24px 18px;
-  }
-
-  .balance-amount {
-    font-size: 38px;
-  }
-
-  .quick-action {
-    padding: 13px 8px;
-    font-size: 13px;
-  }
-
-  .stat-card {
-    padding: 15px 10px;
-  }
+.wallet-shortcut-card strong {
+  display: block;
+  font-size: 0.95rem;
+  margin-bottom: 2px;
 }
 
-/* ================= SMALL MOBILE ================= */
+.wallet-shortcut-card span {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--ca-muted);
+}
 
-@media (max-width: 400px) {
-  .wallet-container {
-    padding: 8px 7px 16px;
-  }
-
-  .wallet-header {
-    margin-bottom: 10px;
-    padding: 8px 5px;
-  }
-
-  .header-left h1 {
-    font-size: 21px;
-  }
-
-  .header-left p {
-    font-size: 11px;
-  }
-
-  .main-content {
-    gap: 10px;
-  }
-
-  .balance-card {
-    padding: 16px 10px;
-    border-radius: 12px;
-  }
-
-  .balance-info {
-    margin-bottom: 13px;
-  }
-
-  .balance-amount {
-    font-size: 29px;
-  }
-
-  .quick-action {
-    padding: 10px 4px;
-    font-size: 11px;
-    border-radius: 8px;
-  }
-
-  .balance-actions {
-    gap: 6px;
-  }
-
+@media (max-width: 780px) {
   .stats-grid {
-    gap: 6px;
+    grid-template-columns: 1fr;
   }
 
-  .stat-card {
-    min-width: 80px;
-    padding: 10px 6px;
-  }
-
-  .stat-icon {
-    width: 32px;
-    height: 32px;
-    font-size: 18px;
-  }
-
-  .stat-card p {
-    font-size: 9px;
-  }
-
-  .stat-card strong {
-    font-size: 14px;
-  }
-}
-
-/* ================= EXTRA SMALL MOBILE ================= */
-
-@media (max-width: 340px) {
-  .balance-amount {
-    font-size: 26px;
-  }
-
-  .quick-action {
-    font-size: 10px;
-    padding: 9px 3px;
-  }
-
-  .stat-card {
-    min-width: 75px;
+  .wallet-shortcuts {
+    grid-template-columns: 1fr;
   }
 }

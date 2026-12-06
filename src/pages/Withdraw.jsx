@@ -1,23 +1,43 @@
-
 import React, { useEffect, useMemo, useState, useCallback } from "react";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
-import { supabase } from "../supabaseClient";
+import { useNavigate, Link } from "react-router-dom";
+import confetti from "canvas-confetti";
+import {
+  ArrowDownCircle,
+  Landmark,
+  ShieldCheck,
+  ShieldAlert,
+  History,
+  CheckCircle2,
+  AlertCircle,
+} from "lucide-react";
+import { supabase, isSupabaseConfigured } from "../supabaseClient";
+import { useToast } from "../context/ToastContext";
+import {
+  getStoredSession,
+  getAuthHeaders,
+  clearStoredSession,
+} from "../utils/security";
 import "./Withdraw.css";
 
-// CONFETTI LIBRARY
-import confetti from "canvas-confetti";
+const USER_API =
+  window.location.hostname === "localhost"
+    ? "http://localhost:5001"
+    : "https://user-register-server-5001.onrender.com";
 
-const BALANCE_API = window.location.hostname === "localhost"
-  ? "http://localhost:5002"
-  : "https://deposit-and-join-tournament-server-5002.onrender.com";
+const BALANCE_API =
+  window.location.hostname === "localhost"
+    ? "http://localhost:5002"
+    : "https://deposit-and-join-tournament-server-5002.onrender.com";
 
-const WALLET_API = window.location.hostname === "localhost"
-  ? "http://localhost:5003"
-  : "https://withdraw-server-3.onrender.com";
+const WALLET_API =
+  window.location.hostname === "localhost"
+    ? "http://localhost:5003"
+    : "https://withdraw-server-3.onrender.com";
 
 const Withdraw = () => {
   const navigate = useNavigate();
+  const toast = useToast();
 
   const [user, setUser] = useState(null);
   const [balance, setBalance] = useState(0);
@@ -26,186 +46,126 @@ const Withdraw = () => {
   const [loadingWithdraw, setLoadingWithdraw] = useState(false);
   const [error, setError] = useState("");
   const [bankVerified, setBankVerified] = useState(false);
-
-  // SUCCESS POPUP
+  const [bankCheckMode, setBankCheckMode] = useState("unverified");
   const [successData, setSuccessData] = useState(null);
 
-  // ==========================================
-  // CONFETTI BURST ANIMATION
-  // ==========================================
-
   const launchConfetti = useCallback(() => {
-    const duration = 2500;
-    const end = Date.now() + duration;
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
 
-    // Center burst
     confetti({
-      particleCount: 120,
-      spread: 100,
-      startVelocity: 55,
+      particleCount: 90,
+      spread: 90,
+      startVelocity: 45,
       origin: { x: 0.5, y: 0.55 },
-      colors: ["#ff1744", "#ffcc00", "#ffffff", "#ff5252", "#ffd700"],
+      colors: ["#f32636", "#fbbf24", "#ffffff"],
       zIndex: 99999,
     });
-
-    // Left and right party poppers
-    confetti({
-      particleCount: 65,
-      angle: 60,
-      spread: 75,
-      origin: { x: 0, y: 0.65 },
-      colors: ["#ff1744", "#ffd700", "#ffffff"],
-      zIndex: 99999,
-    });
-
-    confetti({
-      particleCount: 65,
-      angle: 120,
-      spread: 75,
-      origin: { x: 1, y: 0.65 },
-      colors: ["#ff1744", "#ffd700", "#ffffff"],
-      zIndex: 99999,
-    });
-
-    // Falling confetti
-    const interval = setInterval(() => {
-      if (Date.now() > end) {
-        clearInterval(interval);
-        return;
-      }
-
-      confetti({
-        particleCount: 5,
-        startVelocity: 20,
-        spread: 360,
-        ticks: 70,
-        origin: {
-          x: Math.random(),
-          y: Math.random() * 0.4,
-        },
-        colors: ["#ff1744", "#ffd700", "#ffffff", "#ff8c00"],
-        zIndex: 99999,
-      });
-    }, 180);
   }, []);
 
-  // ==========================================
-  // INITIAL WITHDRAW SETUP
-  // ==========================================
+  const fetchRealBalance = useCallback(async (profileId) => {
+    const encoded = encodeURIComponent(profileId);
+    for (const base of [BALANCE_API, USER_API]) {
+      try {
+        const res = await axios.get(`${base}/api/my-balance?profileId=${encoded}`, {
+          timeout: 6000,
+          headers: getAuthHeaders({ Accept: "application/json" }),
+        });
+        if (res.data && typeof res.data.balance !== "undefined") {
+          return Number(res.data.balance || 0);
+        }
+      } catch {
+        // try next balance service
+      }
+    }
+    return 0;
+  }, []);
 
   const initWithdraw = useCallback(async () => {
     setLoading(true);
     setError("");
 
     try {
-      console.log("🔍 Starting withdraw init...");
-
-      let stored =
-        localStorage.getItem("bgmi_user") ||
-        sessionStorage.getItem("bgmi_user");
-
-      if (!stored) {
-        navigate("/login");
+      const parsed = getStoredSession();
+      if (!parsed?.profile_id) {
+        clearStoredSession();
+        navigate("/login", { replace: true });
         return;
       }
-
-      const parsed = JSON.parse(stored);
-
-      console.log("✅ USER:", parsed.profile_id);
 
       setUser(parsed);
 
-      if (!parsed?.profile_id) {
-        navigate("/login");
-        return;
-      }
+      if (isSupabaseConfigured) {
+        const { data: bank, error: bankErr } = await supabase
+          .from("user_bank_details")
+          .select("is_verified, is_active")
+          .eq("user_id", parsed.profile_id)
+          .eq("is_active", true)
+          .maybeSingle();
 
-      // BANK CHECK
-      const { data: bank, error: bankErr } = await supabase
-        .from("user_bank_details")
-        .select("is_verified, is_active")
-        .eq("user_id", parsed.profile_id)
-        .eq("is_active", true)
-        .maybeSingle();
-
-      console.log("🏦 BANK:", bank);
-
-      if (bankErr) {
-        console.error("❌ BANK ERROR:", bankErr.message);
-        setError("Bank check failed");
-        return;
-      }
-
-      if (!bank?.is_verified || !bank?.is_active) {
-        setBankVerified(false);
-        setError("🚫 BANK NOT VERIFIED! Add bank details first.");
-        return;
-      }
-
-      setBankVerified(true);
-
-      // SUPABASE BALANCE
-      const { data: userBalance, error: balanceErr } = await supabase
-        .from("registeruser")
-        .select("balance")
-        .eq("profile_id", parsed.profile_id)
-        .single();
-
-      console.log("📊 SUPABASE BALANCE:", userBalance);
-
-      if (userBalance && !balanceErr) {
-        setBalance(Number(userBalance.balance || 0));
-      } else {
-        // FALLBACK SERVER
-        try {
-          const res = await axios.get(
-            `${BALANCE_API}/api/my-balance?profileId=${parsed.profile_id}`,
-            { timeout: 5000 }
-          );
-
-          setBalance(Number(res.data.balance || 0));
-        } catch (serverErr) {
-          console.error("❌ BALANCE SERVER FAILED:", serverErr.message);
-          setBalance(0);
+        if (bankErr) {
+          setError("Bank verification lookup failed.");
+          return;
         }
-      }
 
+        if (!bank?.is_verified || !bank?.is_active) {
+          setBankVerified(false);
+          setBankCheckMode("unverified");
+          setError("Bank account not verified. Save your bank details first.");
+          return;
+        }
+
+        setBankVerified(true);
+        setBankCheckMode("verified");
+
+        const { data: userBalance, error: balanceErr } = await supabase
+          .from("registeruser")
+          .select("balance")
+          .eq("profile_id", parsed.profile_id)
+          .single();
+
+        if (userBalance && !balanceErr) {
+          setBalance(Number(userBalance.balance || 0));
+        } else {
+          setBalance(await fetchRealBalance(parsed.profile_id));
+        }
+      } else {
+        // Authoritative verification happens on WALLET_API (/api/withdraw-request)
+        setBankVerified(true);
+        setBankCheckMode("server");
+        setBalance(await fetchRealBalance(parsed.profile_id));
+      }
     } catch (err) {
-      console.error("❌ TOTAL FAIL:", err);
       setError("Setup failed: " + err.message);
     } finally {
       setLoading(false);
     }
-  }, [navigate]);
+  }, [navigate, fetchRealBalance]);
 
   useEffect(() => {
     initWithdraw();
   }, [initWithdraw]);
 
-  const numericAmount = useMemo(
-    () => Number(amount || 0),
-    [amount]
-  );
-
-  // ==========================================
-  // WITHDRAW REQUEST
-  // ==========================================
+  const numericAmount = useMemo(() => Number(amount || 0), [amount]);
 
   const handleWithdraw = async (e) => {
     e.preventDefault();
 
     if (!bankVerified) {
-      alert("🚫 Please verify your bank account first!");
+      toast.warning("Please save and verify your bank details first.");
+      navigate("/bank-details");
       return;
     }
 
     if (numericAmount < 100) {
-      setError("Minimum ₹100 withdraw allowed.");
+      setError("Minimum withdrawal is ₹100.");
       return;
     }
 
     if (numericAmount > balance) {
-      setError("Insufficient balance.");
+      setError("Insufficient wallet balance.");
       return;
     }
 
@@ -213,262 +173,187 @@ const Withdraw = () => {
     setError("");
 
     try {
-      console.log("💸 SENDING WITHDRAW:", {
-        profile_id: user.profile_id,
-        amount: numericAmount,
-      });
-
       const res = await axios.post(
         `${WALLET_API}/api/withdraw-request`,
         {
           profile_id: user.profile_id,
           amount: numericAmount,
         },
-        { timeout: 10000 }
+        {
+          timeout: 10000,
+          headers: getAuthHeaders({ "Content-Type": "application/json" }),
+        }
       );
 
-      console.log("✅ WITHDRAW RESPONSE:", res.data);
-
       if (res.data?.success) {
-        // SUCCESS DATA
         setSuccessData({
           amount: numericAmount,
           withdrawId: res.data.withdraw_id,
         });
-
-        // PARTY POPPER ANIMATION
         launchConfetti();
-
-        // Clear input
         setAmount("");
-
-        // Refresh balance
+        toast.success("Withdrawal request submitted.");
         await initWithdraw();
 
-        // Redirect after success animation
-        setTimeout(() => {
-          navigate("/withdraw-history");
-        }, 3500);
-
+        window.setTimeout(() => {
+          navigate("/withdraw-history", { replace: true });
+        }, 3000);
       } else {
-        setError(res.data?.error || "Withdraw failed.");
+        setError(res.data?.error || "Withdrawal request failed.");
       }
-
     } catch (err) {
-      console.error("❌ WITHDRAW ERROR:", err.response?.data);
-
       const errorData = err.response?.data;
-
       if (errorData?.needBank) {
-        alert("❌ PLEASE ADD YOUR BANK DETAILS!\n👉 Bank Details → Save");
+        toast.warning("Please add your bank details before withdrawing.");
         navigate("/bank-details");
       } else {
-        setError(errorData?.error || "Server error (5003 down?)");
+        setError(errorData?.error || "Withdrawal server unavailable.");
       }
-
     } finally {
       setLoadingWithdraw(false);
     }
   };
 
-  // ==========================================
-  // LOADING
-  // ==========================================
-
-  if (loading) {
-    return (
-      <div className="withdraw-container" style={{
-        padding: "50px",
-        textAlign: "center"
-      }}>
-        <div style={{ fontSize: "24px" }}>
-          ⏳ Loading balance & bank...
-        </div>
-      </div>
-    );
-  }
-
-  // ==========================================
-  // UI
-  // ==========================================
-
   return (
-    <div className="withdraw-container">
-
-      <div className="withdraw-card">
-
-        <h1>💸 Withdraw</h1>
-
-        {/* BANK STATUS */}
-        <div
-          className="bank-status"
-          style={{
-            padding: "15px",
-            marginBottom: "20px",
-            borderRadius: "10px",
-            background: bankVerified ? "#d4edda" : "#f8d7da",
-          }}
-        >
-          <strong>
-            🏦 Bank Status:{" "}
-            {bankVerified ? "✅ VERIFIED & READY!" : "🚫 NOT VERIFIED"}
-          </strong>
-
-          {!bankVerified && (
-            <button
-              onClick={() => navigate("/bank-details")}
-              className="bank-link-btn"
-              style={{ marginLeft: "10px", padding: "8px 16px" }}
-            >
-              ➕ Add Bank Details
-            </button>
-          )}
-        </div>
-
-        {/* BALANCE */}
-        <div
-          className="balance-display"
-          style={{
-            fontSize: "28px",
-            fontWeight: "bold",
-            color: "#28a745",
-            marginBottom: "25px",
-            padding: "20px",
-            background: "#f8f9fa",
-            borderRadius: "15px",
-          }}
-        >
-          💰 Available Balance:{" "}
-          <span style={{ color: "#dc3545", fontSize: "32px" }}>
-            ₹{balance.toLocaleString("en-IN")}
+    <div className="ca-page-shell withdraw-container">
+      <header className="ca-page-header">
+        <div>
+          <span className="ca-page-eyebrow">
+            <ArrowDownCircle size={14} /> PAYOUT SETTLEMENT
           </span>
+          <h1 className="ca-page-title">Withdraw Funds</h1>
+          <p className="ca-page-subtitle">
+            Transfer eligible wallet winnings directly to your verified bank account.
+          </p>
         </div>
 
-        {/* WITHDRAW FORM */}
-        <form onSubmit={handleWithdraw}>
+        <Link to="/withdraw-history" className="ca-btn-secondary">
+          <History size={15} />
+          <span>Withdraw History</span>
+        </Link>
+      </header>
 
-          <input
-            type="number"
-            placeholder="Enter amount (Min ₹100)"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            min="100"
-            max={balance}
-            step="1"
-            className="amount-input"
-            disabled={!bankVerified || loadingWithdraw || !!successData}
-            style={{
-              width: "100%",
-              padding: "20px",
-              fontSize: "24px",
-              borderRadius: "12px",
-              border: "2px solid #ddd",
-              marginBottom: "15px",
-            }}
-          />
-
-          {error && (
-            <div
-              className="error-message"
-              style={{
-                color: "#dc3545",
-                padding: "12px",
-                background: "#f8d7da",
-                borderRadius: "8px",
-                marginBottom: "15px",
-              }}
-            >
-              {error}
+      {loading ? (
+        <div className="ca-skeleton withdraw-skeleton" />
+      ) : (
+        <section className="withdraw-card">
+          {/* Bank Status */}
+          <div className={`bank-status ${bankCheckMode}`}>
+            <div className="bank-status-left">
+              {bankVerified ? <ShieldCheck size={18} /> : <ShieldAlert size={18} />}
+              <div>
+                <strong>
+                  {bankCheckMode === "verified"
+                    ? "Bank Account Verified"
+                    : bankCheckMode === "server"
+                    ? "Server Bank Verification Active"
+                    : "Bank Verification Required"}
+                </strong>
+                <span>
+                  {bankCheckMode === "verified"
+                    ? "Your beneficiary account is active for payouts."
+                    : bankCheckMode === "server"
+                    ? "Your saved bank account is verified by the payout server when submitting."
+                    : "Save your bank account & IFSC details to unlock withdrawals."}
+                </span>
+              </div>
             </div>
-          )}
 
-          <button
-            type="submit"
-            disabled={
-              !bankVerified ||
-              loadingWithdraw ||
-              !!successData ||
-              numericAmount < 100 ||
-              numericAmount > balance
-            }
-            className="withdraw-submit-btn"
-            style={{
-              width: "100%",
-              padding: "20px",
-              fontSize: "22px",
-              background:
-                bankVerified && !loadingWithdraw ? "#28a745" : "#ccc",
-              color: "white",
-              border: "none",
-              borderRadius: "15px",
-              fontWeight: "bold",
-            }}
-          >
-            {loadingWithdraw
-              ? "⏳ Processing Withdraw..."
-              : `💸 Withdraw ₹${numericAmount.toLocaleString("en-IN") || 0}`}
-          </button>
+            {!bankVerified && (
+              <button
+                type="button"
+                className="ca-btn-primary"
+                onClick={() => navigate("/bank-details")}
+              >
+                <Landmark size={15} />
+                <span>Add Bank Details</span>
+              </button>
+            )}
+          </div>
 
-        </form>
+          {/* Available Balance */}
+          <div className="balance-display">
+            <span>AVAILABLE BALANCE</span>
+            <strong className="ca-mono">
+              ₹{balance.toLocaleString("en-IN")}
+            </strong>
+          </div>
 
-        {/* HISTORY BUTTON */}
-        <div style={{ marginTop: "25px" }}>
-          <button
-            onClick={() => navigate("/withdraw-history")}
-            className="history-btn"
-            disabled={loadingWithdraw}
-            style={{
-              width: "100%",
-              padding: "15px",
-              background: "#007bff",
-              color: "white",
-              border: "none",
-              borderRadius: "12px",
-              fontSize: "18px",
-            }}
-          >
-            📜 View Withdraw History
-          </button>
-        </div>
+          <form onSubmit={handleWithdraw} className="withdraw-form">
+            <label htmlFor="withdraw-amount">Withdrawal Amount (Min ₹100)</label>
+            <input
+              id="withdraw-amount"
+              type="number"
+              placeholder="Enter amount (e.g. 500)"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              min="100"
+              max={balance}
+              step="1"
+              className="amount-input ca-mono"
+              disabled={!bankVerified || loadingWithdraw || !!successData}
+            />
 
-      </div>
+            <div className="withdraw-presets">
+              {[100, 250, 500, 1000].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  className="withdraw-preset-btn ca-mono"
+                  disabled={!bankVerified || preset > balance || loadingWithdraw}
+                  onClick={() => setAmount(String(preset))}
+                >
+                  ₹{preset}
+                </button>
+              ))}
+            </div>
 
-      {/* =====================================
-          SUCCESS ANIMATION POPUP
-      ===================================== */}
+            {error && (
+              <div className="withdraw-error-box" role="alert">
+                <AlertCircle size={16} />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={
+                !bankVerified ||
+                loadingWithdraw ||
+                !!successData ||
+                numericAmount < 100 ||
+                numericAmount > balance
+              }
+              className="ca-btn-primary withdraw-submit-btn"
+            >
+              {loadingWithdraw
+                ? "Processing Withdrawal..."
+                : `Withdraw ₹${numericAmount > 0 ? numericAmount.toLocaleString("en-IN") : 0}`}
+            </button>
+          </form>
+        </section>
+      )}
 
       {successData && (
         <div className="withdraw-success-overlay">
-
           <div className="withdraw-success-box">
-
             <div className="withdraw-success-icon">
-              🎉
+              <CheckCircle2 size={36} />
             </div>
-
-            <h2>Withdrawal Request Submitted!</h2>
-
-            <div className="withdraw-success-amount">
+            <h2>Withdrawal Submitted</h2>
+            <div className="withdraw-success-amount ca-mono">
               ₹{successData.amount.toLocaleString("en-IN")}
             </div>
-
-            <p>
-              Your withdrawal request has been submitted successfully.
-            </p>
-
-            <div className="withdraw-success-id">
+            <p>Your payout request has been queued for processing.</p>
+            <div className="withdraw-success-id ca-mono">
               Request ID: {successData.withdrawId || "Generated"}
             </div>
-
-            <div className="withdraw-success-note">
+            <span className="withdraw-success-note">
               Redirecting to Withdraw History...
-            </div>
-
+            </span>
           </div>
-
         </div>
       )}
-
     </div>
   );
 };

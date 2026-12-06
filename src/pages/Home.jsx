@@ -1,34 +1,21 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
-import { supabase } from "../supabaseClient";
+import { motion } from "framer-motion";
+import {
+  Trophy,
+  Radio,
+  ShieldCheck,
+  ArrowRight,
+  RefreshCw,
+  AlertTriangle,
+  Crosshair,
+  SlidersHorizontal,
+} from "lucide-react";
 import TournamentCard from "../components/TournamentCard";
+import { subscribeTableChanges } from "../utils/realtimeSync";
+import { fetchTournamentApi } from "../utils/tournamentApi";
+import heroArenaImg from "../assets/images/hero_crimson_arena_1796537118576.jpg";
 import "./Home.css";
-
-import homeDesktop from "../assets/bg/home-desktop.webp";
-import homeMobile from "../assets/bg/home-mobile.webp";
-
-// ==========================================
-// TOURNAMENT API CONFIGURATION
-// ==========================================
-
-const isLocalhost =
-  window.location.hostname === "localhost" ||
-  window.location.hostname === "127.0.0.1" ||
-  window.location.hostname === "::1" ||
-  window.location.hostname === "[::1]";
-
-const TOURNAMENT_API = (
-  isLocalhost
-    ? "http://localhost:5005"
-    : (typeof process !== "undefined"
-        ? process.env.REACT_APP_TOURNAMENT_API_URL
-        : "") ||
-      "https://create-tournament-server-5005.onrender.com"
-).replace(/\/+$/, "");
-
-// ==========================================
-// CACHE (page turant dikhane ke liye)
-// ==========================================
 
 const CACHE_KEY = "bgmi_home_tournaments_v1";
 
@@ -46,25 +33,15 @@ const writeCache = (list) => {
   try {
     localStorage.setItem(CACHE_KEY, JSON.stringify(list));
   } catch {
-    /* storage full ya blocked ho to ignore */
+    // Ignore storage quota errors
   }
 };
 
-// ==========================================
-// COMMON HELPERS
-// ==========================================
-
 const isTrue = (value) =>
-  value === true ||
-  value === "true" ||
-  value === 1 ||
-  value === "1";
+  value === true || value === "true" || value === 1 || value === "1";
 
 const isFalse = (value) =>
-  value === false ||
-  value === "false" ||
-  value === 0 ||
-  value === "0";
+  value === false || value === "false" || value === 0 || value === "0";
 
 const getTournamentList = (data) => {
   if (Array.isArray(data)) return data;
@@ -73,10 +50,6 @@ const getTournamentList = (data) => {
   if (Array.isArray(data?.results)) return data.results;
   return [];
 };
-
-// ==========================================
-// TOURNAMENT VISIBILITY FILTER
-// ==========================================
 
 const filterPublishedTournaments = (tournaments) => {
   return tournaments.filter((t) => {
@@ -119,35 +92,18 @@ const filterPublishedTournaments = (tournaments) => {
   });
 };
 
-// ==========================================
-// REMOVE DUPLICATE TOURNAMENTS
-// ==========================================
-
 const deduplicateTournaments = (tournaments) => {
   const uniqueTournaments = new Map();
 
   tournaments.forEach((t, index) => {
-    const name = String(t.tournament_name || t.name || "")
-      .trim()
-      .toLowerCase();
-
+    const name = String(t.tournament_name || t.name || "").trim().toLowerCase();
     const date = String(t.date || "").trim();
     const time = String(t.time || "").trim();
-
-    const gameMode = String(t.game_mode || t.mode || "")
+    const gameMode = String(t.game_mode || t.mode || "").trim().toLowerCase();
+    const matchType = String(t.match_type || t.type || "").trim().toLowerCase();
+    const mapName = String(t.map || t.map_name || t.tournament_map || "")
       .trim()
       .toLowerCase();
-
-    const matchType = String(t.match_type || t.type || "")
-      .trim()
-      .toLowerCase();
-
-    const mapName = String(
-      t.map || t.map_name || t.tournament_map || ""
-    )
-      .trim()
-      .toLowerCase();
-
     const tournamentId = t.tournament_id || t.id || "";
 
     const duplicateKey =
@@ -158,16 +114,13 @@ const deduplicateTournaments = (tournaments) => {
           : `record:${index}`;
 
     const existing = uniqueTournaments.get(duplicateKey);
-
     if (!existing) {
       uniqueTournaments.set(duplicateKey, t);
       return;
     }
 
     const getJoinedCount = (item) => {
-      if (Array.isArray(item.joinedPlayers)) {
-        return item.joinedPlayers.length;
-      }
+      if (Array.isArray(item.joinedPlayers)) return item.joinedPlayers.length;
       return Number(item.joinedPlayers || item.registered || 0);
     };
 
@@ -179,10 +132,6 @@ const deduplicateTournaments = (tournaments) => {
   return Array.from(uniqueTournaments.values());
 };
 
-// ==========================================
-// CATEGORY HELPERS
-// ==========================================
-
 const slugify = (value) =>
   String(value)
     .trim()
@@ -192,7 +141,6 @@ const slugify = (value) =>
 
 const getTournamentCategories = (t) => {
   const categories = [];
-
   const mapName = String(
     t.map || t.map_name || t.tournament_map || t.mapName || ""
   ).trim();
@@ -207,16 +155,13 @@ const getTournamentCategories = (t) => {
 
   const gameMode = String(t.game_mode || t.mode || "").trim();
   const matchType = String(t.match_type || t.type || "").trim();
-
   const combined = `${gameMode} ${matchType}`;
-
   const tdmMatch = combined.match(/\b(1v1|2v2|4v4)\b/i);
   const isTDM = /tdm/i.test(combined) || Boolean(tdmMatch);
 
   if (isTDM) {
     const matchSize = tdmMatch ? tdmMatch[1].toUpperCase() : "";
     const label = matchSize ? `TDM ${matchSize}` : "TDM";
-
     categories.push({
       value: `mode:${slugify(label)}`,
       label,
@@ -227,14 +172,11 @@ const getTournamentCategories = (t) => {
   return categories;
 };
 
-// categories + unka count ek hi baar me nikalta hai
 const buildTournamentCategories = (tournaments) => {
   const categoryMap = new Map();
-
   tournaments.forEach((t) => {
     getTournamentCategories(t).forEach((category) => {
       const existing = categoryMap.get(category.value);
-
       if (existing) {
         existing.count += 1;
       } else {
@@ -242,23 +184,15 @@ const buildTournamentCategories = (tournaments) => {
       }
     });
   });
-
   return Array.from(categoryMap.values());
 };
 
-// ==========================================
-// HOME COMPONENT
-// ==========================================
-
 const Home = () => {
-  // Cache se turant list dikhao, phir background me fresh data lao
+  const navigate = useNavigate();
   const [featured, setFeatured] = useState(() => readCache());
-  const [open, setOpen] = useState(false);
+  const [activeCategory, setActiveCategory] = useState("all");
   const [loading, setLoading] = useState(() => readCache().length === 0);
   const [error, setError] = useState("");
-
-  const navigate = useNavigate();
-
   const requestIdRef = useRef(0);
 
   const categories = useMemo(
@@ -266,10 +200,21 @@ const Home = () => {
     [featured]
   );
 
-  // ==========================================
-  // FETCH TOURNAMENTS
-  // silent = true => loader/error nahi dikhata (background refresh)
-  // ==========================================
+  const visibleTournaments = useMemo(() => {
+    if (activeCategory === "all") return featured;
+    return featured.filter((t) =>
+      getTournamentCategories(t).some((cat) => cat.value === activeCategory)
+    );
+  }, [featured, activeCategory]);
+
+  const totalPrizePool = useMemo(
+    () =>
+      featured.reduce(
+        (sum, item) => sum + Number(item?.winnerPrize ?? item?.prizePool ?? item?.prize_pool ?? 0),
+        0
+      ),
+    [featured]
+  );
 
   const fetchTournaments = useCallback(async (silent = false) => {
     const currentRequestId = ++requestIdRef.current;
@@ -277,16 +222,13 @@ const Home = () => {
     try {
       if (!silent) setError("");
 
-      const response = await fetch(`${TOURNAMENT_API}/api/tournaments`, {
+      const response = await fetchTournamentApi("/api/tournaments", {
         method: "GET",
         headers: { Accept: "application/json" },
-        cache: "no-store",
       });
 
       const responseText = await response.text();
-
       let data;
-
       try {
         data = responseText ? JSON.parse(responseText) : {};
       } catch {
@@ -312,15 +254,8 @@ const Home = () => {
       setError("");
     } catch (err) {
       if (currentRequestId !== requestIdRef.current) return;
-
-      console.error("HOME TOURNAMENT FETCH ERROR:", err);
-
-      // Background refresh fail ho to purani list hi dikhti rahe
       if (!silent) {
-        setError(
-          err.message ||
-            "Something went wrong while loading tournaments."
-        );
+        setError(err.message || "Something went wrong while loading tournaments.");
       }
     } finally {
       if (currentRequestId === requestIdRef.current) {
@@ -329,112 +264,45 @@ const Home = () => {
     }
   }, []);
 
-  // ==========================================
-  // INITIAL FETCH
-  // ==========================================
-
   useEffect(() => {
     fetchTournaments(false);
-
     return () => {
       requestIdRef.current += 1;
     };
   }, [fetchTournaments]);
 
-  // ==========================================
-  // REAL-TIME UPDATES (bina refresh ke)
-  // ==========================================
-
   useEffect(() => {
     let timer;
-
-    // Ek saath kai events aaye to sirf ek baar fetch ho
     const scheduleRefresh = () => {
       clearTimeout(timer);
-      timer = setTimeout(() => fetchTournaments(true), 400);
+      timer = setTimeout(() => fetchTournaments(true), 450);
     };
 
-    // 1) Supabase realtime: admin publish/edit/delete kare to turant update
-    const channel = supabase
-      .channel("home-tournaments-live")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "create_tournament" },
-        scheduleRefresh
-      )
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "tournament_joins" },
-        scheduleRefresh
-      )
-      .subscribe();
+    const unsubTournaments = subscribeTableChanges({
+      channelPrefix: "home-tourneys",
+      table: "create_tournament",
+      pollIntervalMs: 20000,
+      onEvent: scheduleRefresh,
+      onSync: (state) => {
+        if (state === "resumed" || state === "online" || state === "poll") {
+          fetchTournaments(true);
+        }
+      },
+    });
 
-    // 2) Tab wapas khule ya internet wapas aaye to refresh
-    const onVisible = () => {
-      if (document.visibilityState === "visible") {
-        fetchTournaments(true);
-      }
-    };
-
-    const onOnline = () => fetchTournaments(true);
-
-    document.addEventListener("visibilitychange", onVisible);
-    window.addEventListener("online", onOnline);
-
-    // 3) Safety backup: realtime band ho jaye to bhi 30 sec me update
-    const poll = setInterval(() => {
-      if (document.visibilityState === "visible") {
-        fetchTournaments(true);
-      }
-    }, 30000);
+    const unsubJoins = subscribeTableChanges({
+      channelPrefix: "home-joins",
+      table: "tournament_joins",
+      pollIntervalMs: 0,
+      onEvent: scheduleRefresh,
+    });
 
     return () => {
       clearTimeout(timer);
-      clearInterval(poll);
-      supabase.removeChannel(channel);
-      document.removeEventListener("visibilitychange", onVisible);
-      window.removeEventListener("online", onOnline);
+      unsubTournaments();
+      unsubJoins();
     };
   }, [fetchTournaments]);
-
-  // ==========================================
-  // MOBILE VIEWPORT FIX
-  // ==========================================
-
-  useEffect(() => {
-    const setVH = () => {
-      document.documentElement.style.setProperty(
-        "--vh",
-        `${window.innerHeight * 0.01}px`
-      );
-    };
-
-    setVH();
-    window.addEventListener("resize", setVH);
-
-    return () => {
-      window.removeEventListener("resize", setVH);
-    };
-  }, []);
-
-  // ==========================================
-  // CATEGORY NAVIGATION
-  // ==========================================
-
-  const handleCategoryClick = (categoryValue = "all") => {
-    const params = new URLSearchParams();
-
-    if (categoryValue !== "all") {
-      params.set("category", categoryValue);
-    }
-
-    navigate(`/tournaments?${params.toString()}`);
-    setOpen(false);
-  };
-
-  // ==========================================
-  // RETRY
-  // ==========================================
 
   const handleRetry = () => {
     setLoading(true);
@@ -442,124 +310,143 @@ const Home = () => {
     fetchTournaments(false);
   };
 
-  // ==========================================
-  // RENDER
-  // ==========================================
-
   return (
-    <div
-      className="page-esports"
-      style={{
-        "--home-desktop": `url("${homeDesktop}")`,
-        "--home-mobile": `url("${homeMobile}")`,
-      }}
-    >
-      {/* HERO SECTION */}
+    <div className="home-arena-page">
+      {/* Cinematic Hero Banner */}
+      <motion.section
+        className="home-hero-banner"
+        style={{ backgroundImage: `url("${heroArenaImg}")` }}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.28 }}
+      >
+        <div className="home-hero-scrim" />
+        <div className="home-hero-content">
+          <span className="home-hero-kicker">
+            <Radio size={14} /> LIVE COMPETITIVE ARENA
+          </span>
 
-      <section className="hero">
-        <div className="hero-left">
-          <h1 className="hero-title">
-            <span className="hero-title-main">BGMI</span>
-            <span className="hero-title-accent">ESPORTS</span>
+          <h1 className="home-hero-title">
+            CRIMSON <span>ARENA</span>
           </h1>
 
-          <div className="hero-actions">
-            <div className="all-tour-wrapper">
-              <button
-                type="button"
-                className="hero-btn-primary all-tour-btn all-tour-btn-red"
-                onClick={() => setOpen((previous) => !previous)}
-                aria-expanded={open}
-              >
-                <span>All Tournaments ({featured.length})</span>
+          <p className="home-hero-desc">
+            Join scheduled Solo, Duo, Squad, and TDM custom lobbies with live
+            slot telemetry and instant room credential alerts.
+          </p>
 
-                <span
-                  className={`all-tour-arrow ${open ? "open" : ""}`}
-                >
-                  ▼
-                </span>
-              </button>
+          <div className="home-hero-actions">
+            <button
+              type="button"
+              className="ca-btn-primary"
+              onClick={() => navigate("/tournaments")}
+            >
+              <Trophy size={16} />
+              <span>Browse Tournaments ({featured.length})</span>
+              <ArrowRight size={16} />
+            </button>
 
-              {open && (
-                <div className="all-tour-dropdown">
-                  <button
-                    type="button"
-                    className="all-tour-item"
-                    onClick={() => handleCategoryClick("all")}
-                  >
-                    All Tournaments ({featured.length})
-                  </button>
+            <Link to="/my-matches" className="ca-btn-secondary">
+              <Crosshair size={16} />
+              <span>My Matches</span>
+            </Link>
 
-                  {categories.map((category) => (
-                    <button
-                      key={category.value}
-                      type="button"
-                      className="all-tour-item"
-                      onClick={() => handleCategoryClick(category.value)}
-                    >
-                      {category.label} ({category.count})
-                    </button>
-                  ))}
-
-                  {!loading && categories.length === 0 && (
-                    <div className="all-tour-item">
-                      No categories available
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
+            <Link to="/rules" className="ca-btn-secondary">
+              <ShieldCheck size={16} />
+              <span>Rules</span>
+            </Link>
           </div>
         </div>
 
-        <div className="hero-right">
-          <div className="hero-glow" />
+        <div className="home-hero-metrics">
+          <div className="home-metric-box">
+            <span>Active Lobbies</span>
+            <strong className="ca-mono">{featured.length}</strong>
+          </div>
+          <div className="home-metric-box">
+            <span>Combined Prizes</span>
+            <strong className="ca-mono home-metric-gold">
+              ₹{totalPrizePool.toLocaleString("en-IN")}
+            </strong>
+          </div>
         </div>
-      </section>
+      </motion.section>
 
-      {/* TOURNAMENT SECTION */}
+      {/* Filter & Section Heading */}
+      <section className="home-tournaments-block">
+        <div className="home-section-header">
+          <div>
+            <h2 className="home-section-title">Featured Lobbies</h2>
+            <p className="home-section-sub">
+              Real-time slots synced automatically across active brackets
+            </p>
+          </div>
 
-      <section className="tournaments-section">
-        <div className="tour-grid-wrapper">
-          {loading && featured.length === 0 && (
-            <div className="home-loading">
-              <div className="home-loader" />
-              <p>Loading tournaments...</p>
-            </div>
-          )}
+          <div className="home-filter-scroll" role="tablist" aria-label="Tournament categories">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeCategory === "all"}
+              className={`home-filter-tab ${activeCategory === "all" ? "active" : ""}`}
+              onClick={() => setActiveCategory("all")}
+            >
+              <SlidersHorizontal size={13} />
+              <span>All ({featured.length})</span>
+            </button>
 
-          {!loading && error && featured.length === 0 && (
-            <div className="home-error">
-              <h3>Unable to Load Tournaments</h3>
-              <p>{error}</p>
-
-              <button type="button" onClick={handleRetry}>
-                Try Again
+            {categories.map((cat) => (
+              <button
+                key={cat.value}
+                type="button"
+                role="tab"
+                aria-selected={activeCategory === cat.value}
+                className={`home-filter-tab ${activeCategory === cat.value ? "active" : ""}`}
+                onClick={() => setActiveCategory(cat.value)}
+              >
+                <span>{cat.label} ({cat.count})</span>
               </button>
-            </div>
-          )}
-
-          {!loading && !error && featured.length === 0 && (
-            <div className="home-empty">
-              <h3>No Tournaments Available</h3>
-              <p>
-                New tournaments will appear here once they are
-                published by the admin.
-              </p>
-            </div>
-          )}
-
-          {featured.length > 0 && (
-            <div className="tour-grid">
-              {featured.map((t, index) => (
-                <TournamentCard
-                  key={t.tournament_id || t.id || index}
-                  t={t}
-                />
-              ))}
-            </div>
-          )}
+            ))}
+          </div>
         </div>
+
+        {loading && featured.length === 0 ? (
+          <div className="home-tour-grid">
+            {[1, 2, 3, 4].map((item) => (
+              <div key={item} className="ca-skeleton home-skeleton-card" />
+            ))}
+          </div>
+        ) : !loading && error && featured.length === 0 ? (
+          <div className="ca-error-state">
+            <div className="ca-empty-icon">
+              <AlertTriangle size={24} />
+            </div>
+            <h3>Unable to Load Tournaments</h3>
+            <p>{error}</p>
+            <button type="button" className="ca-btn-primary" onClick={handleRetry}>
+              <RefreshCw size={15} />
+              <span>Retry Connection</span>
+            </button>
+          </div>
+        ) : visibleTournaments.length === 0 ? (
+          <div className="ca-empty-state">
+            <div className="ca-empty-icon">
+              <Trophy size={24} />
+            </div>
+            <h3>No Active Tournaments</h3>
+            <p>
+              New matches appear here automatically as soon as brackets are published.
+            </p>
+          </div>
+        ) : (
+          <div className="home-tour-grid">
+            {visibleTournaments.map((t, index) => (
+              <TournamentCard
+                key={t.tournament_id || t.id || index}
+                t={t}
+              />
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );

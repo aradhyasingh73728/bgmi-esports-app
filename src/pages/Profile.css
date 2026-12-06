@@ -1,1242 +1,305 @@
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Rajdhani:wght@400;500;600;700&display=swap');
-
-/* =========================================
-   BGMI ESPORTS - PROFILE PAGE
-   Pure Black Background | Red & Black Theme
-   Responsive | Isolated Profile Styling
-========================================= */
-
 .esports-profile {
-  --profile-bg: #080808;
-  --profile-card: #101010;
-  --profile-card-2: #141414;
-  --profile-green: #10b981;
-  --profile-cyan: #ff526b;
-  --profile-orange: #ff9f1c;
-  --profile-text: #ffffff;
-  --profile-muted: #999999;
-
-  position: relative;
-
   width: 100%;
-  height: 100vh;
-  height: 100dvh;
-  min-height: 0;
+}
 
-  padding: 62px 16px 12px;
+.profile-skeleton-hero {
+  height: 170px;
+  margin-bottom: 18px;
+}
 
-  box-sizing: border-box;
+.profile-skeleton-tile {
+  height: 82px;
+}
 
-  color: var(--profile-text);
+.profile-hero-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  padding: 24px;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at top right, rgba(243, 38, 54, 0.16), transparent 52%),
+    var(--ca-surface);
+  border: 1px solid rgba(243, 38, 54, 0.34);
+  margin-bottom: 20px;
+}
 
-  /* PURE BLACK PAGE BACKGROUND */
-  background: #080808 !important;
-  background-color: #080808 !important;
-  background-image: none !important;
+.avatar-container {
+  position: relative;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+}
 
+.avatar-circle {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
   overflow: hidden;
-
-  font-family: 'Rajdhani', system-ui, sans-serif;
-
-  /* NOTE: isolation: isolate hata diya, kyunki wo avatar modal ko
-     navbar ke neeche daba deta tha */
+  border: 2px solid var(--ca-crimson);
+  background: #090909;
 }
 
-/* Box sizing */
-
-.esports-profile,
-.esports-profile * {
-  box-sizing: border-box;
-}
-
-/* Remove decorative background effects */
-
-.esports-profile::before,
-.esports-profile::after {
-  content: none !important;
-  display: none !important;
-}
-
-/* =========================================
-   PROFILE CONTAINER
-========================================= */
-
-.esports-profile .profile-container {
-  position: relative;
-  /* NOTE: z-index hata diya taaki modal poore page ke upar aa sake */
-
+.avatar-circle img {
   width: 100%;
-  max-width: 460px;
-
   height: 100%;
-  min-height: 0;
+  object-fit: cover;
+  display: block;
+}
 
-  margin: 0 auto;
-  padding: 0 4px 24px;
+.edit-overlay {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 99px;
+  background: var(--ca-crimson);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  border: 2px solid #171719;
+}
 
-  box-sizing: border-box;
+.player-details {
+  flex: 1;
+  min-width: 200px;
+}
 
+.gamer-name {
+  margin: 0;
+  font-family: var(--ca-font-display);
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #ffffff;
+}
+
+.player-email {
+  margin: 3px 0 8px;
+  font-size: 0.86rem;
+  color: var(--ca-muted);
+}
+
+.id-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: rgba(9, 9, 9, 0.65);
+  border: 1px solid var(--ca-border);
+  font-size: 0.78rem;
+}
+
+.id-row span {
+  color: var(--ca-muted);
+}
+
+.id-row strong {
+  color: #ffffff;
+}
+
+.profile-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.pwa-installed-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: rgba(34, 197, 94, 0.14);
+  border: 1px solid rgba(34, 197, 94, 0.34);
+  color: #4ade80;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.profile-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.profile-quick-tile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--ca-surface);
+  border: 1px solid var(--ca-border);
+  text-decoration: none;
+  color: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.profile-quick-tile:hover {
+  border-color: rgba(243, 38, 54, 0.45);
+  transform: translateY(-2px);
+}
+
+.profile-quick-tile svg {
+  color: var(--ca-crimson);
+  flex-shrink: 0;
+}
+
+.profile-quick-tile strong {
+  display: block;
+  font-size: 0.94rem;
+  margin-bottom: 2px;
+}
+
+.profile-quick-tile span {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--ca-muted);
+}
+
+/* Avatar Modal */
+.avatar-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(8px);
+}
+
+.modal-content {
+  width: 100%;
+  max-width: 500px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  padding: 22px;
+  border-radius: 16px;
+  background: var(--ca-surface);
+  border: 1px solid rgba(243, 38, 54, 0.38);
   display: flex;
   flex-direction: column;
-
-  overflow-y: auto;
-  overflow-x: hidden;
-
-  background: transparent !important;
-
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  gap: 14px;
 }
 
-.esports-profile .profile-container::-webkit-scrollbar {
-  display: none;
+.modal-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
-/* =========================================
-   HEADER
-========================================= */
-
-.esports-profile .profile-header {
-  flex: 0 0 auto;
-
-  padding: 18px 0 20px;
-
-  text-align: center;
-}
-
-/* =========================================
-   PLAYER CARD
-========================================= */
-
-.esports-profile .player-card {
-  position: relative;
-
-  flex: 0 0 auto;
-
-  width: 100%;
-
-  background: linear-gradient(
-    145deg,
-    #151515,
-    #0b0b0b
-  ) !important;
-
-  border: 1px solid rgba(255, 48, 79, 0.22);
-  border-radius: 18px;
-
-  padding: 30px 22px 26px;
-
-  box-sizing: border-box;
-
-  overflow: hidden;
-
-  box-shadow:
-    0 12px 30px rgba(0, 0, 0, 0.55),
-    inset 0 1px rgba(255, 255, 255, 0.025);
-
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-
-/* Top red gaming line */
-
-.esports-profile .player-card::before {
-  content: "";
-
-  position: absolute;
-  top: 0;
-  left: 8%;
-  right: 8%;
-
-  height: 2px;
-
-  background: linear-gradient(
-    90deg,
-    transparent,
-    #ff304f,
-    #a9273c,
-    transparent
-  );
-}
-
-/* Corner HUD decoration */
-
-.esports-profile .player-card::after {
-  content: "";
-
-  position: absolute;
-  right: 14px;
-  top: 14px;
-
-  width: 32px;
-  height: 32px;
-
-  border-top: 2px solid rgba(255, 48, 79, 0.45);
-  border-right: 2px solid rgba(255, 48, 79, 0.45);
-
-  pointer-events: none;
-}
-
-/* =========================================
-   AVATAR (clickable container + edit pill)
-========================================= */
-
-.esports-profile .avatar-container {
-  position: relative;
-
-  display: block;
-  width: fit-content;
-
-  margin: 4px auto 20px;
-
-  cursor: pointer;
-
-  /* overflow visible: ring aur online dot clip nahi honge */
-  overflow: visible;
-
-  border-radius: 50%;
-
-  -webkit-tap-highlight-color: transparent;
-}
-
-.esports-profile .avatar-circle {
-  position: relative;
-
-  width: 100px;
-  height: 100px;
-
+.modal-header-row h3 {
   margin: 0;
-  padding: 3px;
-
-  box-sizing: border-box;
-
-  border-radius: 50%;
-
-  background: linear-gradient(
-    135deg,
-    #ff304f,
-    #8f172c
-  );
-
-  box-shadow:
-    0 0 0 4px rgba(255, 48, 79, 0.06),
-    0 0 18px rgba(255, 48, 79, 0.14),
-    0 8px 22px rgba(0, 0, 0, 0.45);
-
-  overflow: visible;
-
-  transition: transform 0.2s ease;
+  font-family: var(--ca-font-display);
+  font-size: 1.4rem;
+  text-transform: uppercase;
+  color: #ffffff;
 }
 
-.esports-profile .avatar-container:hover .avatar-circle {
+.modal-close-x {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--ca-border);
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.modal-sub {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ca-muted);
+}
+
+.default-avatars-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.selectable-avatar-btn {
+  padding: 4px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  background: rgba(9, 9, 9, 0.65);
+  cursor: pointer;
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+
+.selectable-avatar-btn:hover {
+  border-color: rgba(243, 38, 54, 0.55);
   transform: scale(1.03);
 }
 
-/* Inner ring */
-
-.esports-profile .avatar-circle::before {
-  content: "";
-
-  position: absolute;
-  inset: -6px;
-
-  border-radius: 50%;
-
-  border: 1px solid rgba(255, 48, 79, 0.2);
-
-  pointer-events: none;
+.selectable-avatar-btn.active {
+  border-color: var(--ca-crimson);
 }
 
-/* Online indicator */
-
-.esports-profile .avatar-circle::after {
-  content: "";
-
-  position: absolute;
-  right: 3px;
-  bottom: 7px;
-
-  width: 13px;
-  height: 13px;
-
-  border-radius: 50%;
-
-  background: #10b981;
-
-  border: 3px solid #080808;
-
-  box-shadow: 0 0 9px rgba(16, 185, 129, 0.4);
-}
-
-.esports-profile .avatar-circle img {
-  display: block;
-
+.selectable-avatar-btn img {
   width: 100%;
-  height: 100%;
-
-  border-radius: 50%;
-
-  object-fit: cover;
-
-  border: 3px solid #080808;
-
-  box-sizing: border-box;
-}
-
-/* Edit pill: desktop pe hover pe, mobile pe hamesha dikhega */
-
-.esports-profile .edit-overlay {
-  position: absolute;
-  left: 50%;
-  bottom: -10px;
-
-  transform: translateX(-50%);
-
-  padding: 3px 10px;
-
-  border-radius: 999px;
-
-  background: rgba(0, 0, 0, 0.88);
-  border: 1px solid rgba(255, 48, 79, 0.55);
-
-  color: #ffffff;
-
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-
-  white-space: nowrap;
-
-  opacity: 0;
-  pointer-events: none;
-
-  z-index: 3;
-
-  transition: opacity 0.2s ease;
-}
-
-.esports-profile .avatar-container:hover .edit-overlay {
-  opacity: 1;
-}
-
-@media (hover: none) {
-  .esports-profile .edit-overlay {
-    opacity: 1;
-  }
-}
-
-/* =========================================
-   PLAYER DETAILS
-========================================= */
-
-.esports-profile .player-details {
-  text-align: center;
-}
-
-.esports-profile .gamer-name {
-  margin: 0 0 12px;
-
-  font-family: 'Orbitron', system-ui, sans-serif;
-
-  font-size: 25px;
-  line-height: 1.3;
-  font-weight: 800;
-
-  letter-spacing: 0.4px;
-
-  color: #ffffff !important;
-
-  overflow-wrap: anywhere;
-
-  text-shadow: 0 0 12px rgba(255, 48, 79, 0.12);
-}
-
-/* Underline */
-
-.esports-profile .gamer-name::after {
-  content: "";
-
-  display: block;
-
-  width: 42px;
-  height: 2px;
-
-  margin: 10px auto 0;
-
-  background: linear-gradient(
-    90deg,
-    #ff304f,
-    #a9273c
-  );
-
-  border-radius: 10px;
-}
-
-/* =========================================
-   PLAYER ID
-========================================= */
-
-.esports-profile .id-row {
-  display: inline-flex;
-
-  align-items: center;
-  justify-content: center;
-
-  flex-wrap: wrap;
-
-  gap: 8px;
-
-  max-width: 100%;
-
-  padding: 8px 13px;
-
-  box-sizing: border-box;
-
-  background: rgba(255, 48, 79, 0.055) !important;
-
-  border: 1px solid rgba(255, 48, 79, 0.2);
-
-  border-radius: 7px;
-
-  color: #a5a5a5 !important;
-
-  font-size: 12px;
-  font-weight: 700;
-
-  text-transform: uppercase;
-
-  letter-spacing: 1px;
-
-  overflow-wrap: anywhere;
-}
-
-.esports-profile .id-row strong {
-  color: #ff657a !important;
-
-  font-size: 14px;
-
-  letter-spacing: 1px;
-
-  overflow-wrap: anywhere;
-  word-break: break-word;
-
-  text-shadow: 0 0 8px rgba(255, 48, 79, 0.15);
-}
-
-/* =========================================
-   ACTION AREA
-========================================= */
-
-.esports-profile .profile-action {
-  display: flex;
-  justify-content: center;
-
-  width: 100%;
-
-  padding: 5px 12px 24px;
-
-  box-sizing: border-box;
-}
-
-/* =========================================
-   BANK BUTTON
-========================================= */
-
-.esports-profile .bank-btn {
-  position: relative;
-
-  width: 100%;
-  min-width: 0;
-  min-height: 46px;
-
-  padding: 13px 18px;
-
-  box-sizing: border-box;
-
-  border: 1px solid rgba(255, 48, 79, 0.4);
-
-  border-radius: 9px;
-
-  background: linear-gradient(
-    135deg,
-    rgba(255, 48, 79, 0.15),
-    rgba(143, 23, 44, 0.12)
-  ) !important;
-
-  color: #ffffff !important;
-
-  font-family: 'Rajdhani', system-ui, sans-serif;
-
-  font-size: 14px;
-  font-weight: 800;
-
-  letter-spacing: 0.7px;
-
-  text-transform: uppercase;
-
-  cursor: pointer;
-
-  overflow: hidden;
-
-  box-shadow:
-    0 6px 18px rgba(0, 0, 0, 0.35),
-    inset 0 0 15px rgba(255, 48, 79, 0.025);
-
-  transition:
-    transform 0.25s ease,
-    border-color 0.25s ease,
-    box-shadow 0.25s ease,
-    background 0.25s ease;
-}
-
-/* Button shine */
-
-.esports-profile .bank-btn::before {
-  content: "";
-
-  position: absolute;
-  top: 0;
-  left: -120%;
-
-  width: 80%;
-  height: 100%;
-
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.08),
-    transparent
-  );
-
-  transform: skewX(-20deg);
-
-  transition: left 0.6s ease;
-
-  pointer-events: none;
-}
-
-.esports-profile .bank-btn:hover::before {
-  left: 140%;
-}
-
-.esports-profile .bank-btn:hover {
-  transform: translateY(-2px);
-
-  border-color: rgba(255, 48, 79, 0.7);
-
-  background: linear-gradient(
-    135deg,
-    rgba(255, 48, 79, 0.22),
-    rgba(143, 23, 44, 0.16)
-  ) !important;
-
-  box-shadow:
-    0 10px 24px rgba(0, 0, 0, 0.4),
-    0 0 14px rgba(255, 48, 79, 0.08);
-}
-
-.esports-profile .bank-btn:active {
-  transform: translateY(0);
-}
-
-.esports-profile .bank-btn:focus-visible {
-  outline: 2px solid #ff526b;
-  outline-offset: 3px;
-}
-
-/* =========================================
-   AVATAR MODAL
-========================================= */
-
-.esports-profile .avatar-modal {
-  position: fixed;
-  inset: 0;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  padding: 16px;
-
-  background: rgba(0, 0, 0, 0.85);
-
-  z-index: 2000;
-}
-
-.esports-profile .modal-content {
-  width: 100%;
-  max-width: 420px;
-
-  max-height: 88vh;
-  max-height: 88dvh;
-
-  padding: 22px 20px;
-
-  overflow-y: auto;
-  overflow-x: hidden;
-
-  background: #0d0f17;
-  border: 1px solid rgba(255, 48, 79, 0.6);
-  border-radius: 16px;
-
-  color: #ffffff;
-  text-align: center;
-
-  box-shadow:
-    0 20px 50px rgba(0, 0, 0, 0.6),
-    0 0 24px rgba(255, 48, 79, 0.08);
-
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 48, 79, 0.5) transparent;
-}
-
-.esports-profile .modal-content h3 {
-  margin: 0 0 14px;
-
-  font-family: 'Orbitron', system-ui, sans-serif;
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-}
-
-.esports-profile .modal-content p {
-  margin: 0;
-
-  color: #a6a8b5;
-
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.3px;
-}
-
-/* Default avatars grid (12 avatars, 4 per row) */
-
-.esports-profile .default-avatars-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-
-  margin: 14px 0 18px;
-}
-
-.esports-profile .selectable-avatar {
-  display: block;
-
-  width: 100%;
-  aspect-ratio: 1 / 1;
-
-  border-radius: 50%;
-  object-fit: cover;
-
-  background: #151515;
-
-  border: 2px solid transparent;
-
-  cursor: pointer;
-
-  transition: transform 0.2s ease, border-color 0.2s ease;
-}
-
-.esports-profile .selectable-avatar:hover {
-  transform: scale(1.08);
-  border-color: #ff3038;
-}
-
-/* Currently selected avatar */
-
-.esports-profile .selectable-avatar.active {
-  border-color: #10b981;
-  box-shadow: 0 0 10px rgba(16, 185, 129, 0.35);
-}
-
-/* Custom upload */
-
-.esports-profile .custom-upload-section {
-  margin-top: 6px;
-  padding-top: 16px;
-
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.esports-profile .custom-upload-section input[type="file"] {
-  width: 100%;
-
-  margin-top: 10px;
-
-  color: #a6a8b5;
-  font-size: 13px;
-  font-family: inherit;
-}
-
-.esports-profile .custom-upload-section input[type="file"]::file-selector-button {
-  margin-right: 10px;
-  padding: 7px 12px;
-
-  background: rgba(255, 48, 79, 0.12);
-  color: #ffffff;
-
-  border: 1px solid rgba(255, 48, 79, 0.45);
-  border-radius: 6px;
-
-  font-family: inherit;
-  font-weight: 700;
-
-  cursor: pointer;
-}
-
-.esports-profile .upload-preview {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  gap: 14px;
-
-  margin-top: 14px;
-}
-
-.esports-profile .upload-preview img {
-  width: 64px;
-  height: 64px;
-
-  border-radius: 50%;
-  object-fit: cover;
-
-  border: 2px solid #ff3038;
-}
-
-.esports-profile .upload-confirm-btn {
-  padding: 9px 16px;
-
-  background: #ff3038;
-  color: #ffffff;
-
-  border: none;
+  aspect-ratio: 1;
   border-radius: 8px;
-
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: 0.4px;
-
-  cursor: pointer;
-
-  transition: background 0.2s ease, transform 0.2s ease;
+  display: block;
+  object-fit: cover;
 }
 
-.esports-profile .upload-confirm-btn:hover {
-  background: #e02029;
-  transform: translateY(-1px);
-}
-
-.esports-profile .close-modal-btn {
-  width: 100%;
-
-  margin-top: 18px;
-  padding: 10px 12px;
-
-  background: transparent;
-  color: #a6a8b5;
-
-  border: 1px solid #4a4c58;
-  border-radius: 8px;
-
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 700;
-
-  cursor: pointer;
-
-  transition: color 0.2s ease, border-color 0.2s ease;
-}
-
-.esports-profile .close-modal-btn:hover {
-  color: #ffffff;
-  border-color: #a6a8b5;
-}
-
-/* =========================================
-   LOADING
-========================================= */
-
-.esports-profile .loading-text {
-  display: flex;
-
-  align-items: center;
-  justify-content: center;
-
-  min-height: 220px;
-
-  padding: 20px;
-
-  box-sizing: border-box;
-
-  color: #ff657a !important;
-
-  font-size: 15px;
-  font-weight: 700;
-
-  letter-spacing: 0.5px;
-
-  text-align: center;
-}
-
-/* =========================================
-   NO PROFILE
-========================================= */
-
-.esports-profile .no-profile {
-  margin-top: 40px;
-
-  padding: 24px;
-
-  box-sizing: border-box;
-
-  text-align: center;
-
-  background: #111111 !important;
-
-  border: 1px solid rgba(255, 48, 79, 0.25);
-
-  border-radius: 12px;
-
-  color: #ff7b91 !important;
-
-  overflow-wrap: anywhere;
-}
-
-.esports-profile .no-profile a {
-  color: #ff657a !important;
-
-  text-decoration: none;
-
-  font-weight: 700;
-}
-
-.esports-profile .no-profile a:hover {
-  text-decoration: underline;
-}
-
-/* =========================================
-   TABLET AND MOBILE
-========================================= */
-
-@media (max-width: 768px) {
-
-  .esports-profile {
-    height: 100vh;
-    height: 100dvh;
-
-    min-height: 0;
-
-    padding: 62px 10px 8px;
-
-    background: #080808 !important;
-  }
-
-  .esports-profile .profile-container {
-    max-width: 100%;
-
-    height: 100%;
-
-    padding: 0 2px 20px;
-  }
-
-  .esports-profile .profile-header {
-    padding: 14px 0 16px;
-  }
-
-  .esports-profile .player-card {
-    padding: 27px 17px 24px;
-
-    border-radius: 16px;
-  }
-
-  .esports-profile .avatar-container {
-    margin-bottom: 18px;
-  }
-
-  .esports-profile .avatar-circle {
-    width: 88px;
-    height: 88px;
-  }
-
-  .esports-profile .gamer-name {
-    font-size: 22px;
-  }
-
-  .esports-profile .id-row {
-    font-size: 11px;
-  }
-
-  .esports-profile .id-row strong {
-    font-size: 13px;
-  }
-
-  .esports-profile .profile-action {
-    padding: 4px 4px 20px;
-  }
-
-  .esports-profile .bank-btn {
-    width: 100%;
-    min-width: 0;
-
-    padding: 13px 15px;
-
-    font-size: 13px;
-  }
-
-  .esports-profile .modal-content {
-    padding: 18px 16px;
-  }
-}
-
-/* =========================================
-   SMALL PHONES
-========================================= */
-
-@media (max-width: 380px) {
-
-  .esports-profile {
-    padding-left: 7px;
-    padding-right: 7px;
-  }
-
-  .esports-profile .player-card {
-    padding: 24px 13px 21px;
-  }
-
-  .esports-profile .gamer-name {
-    font-size: 19px;
-  }
-
-  .esports-profile .avatar-circle {
-    width: 80px;
-    height: 80px;
-  }
-
-  .esports-profile .id-row {
-    gap: 6px;
-
-    padding: 7px 9px;
-
-    font-size: 10px;
-
-    letter-spacing: 0.7px;
-  }
-
-  .esports-profile .id-row strong {
-    font-size: 12px;
-  }
-
-  .esports-profile .default-avatars-grid {
-    gap: 9px;
-  }
-}
-
-/* =========================================
-   REDUCE MOTION
-========================================= */
-
-@media (prefers-reduced-motion: reduce) {
-
-  .esports-profile .bank-btn,
-  .esports-profile .bank-btn::before,
-  .esports-profile .avatar-circle,
-  .esports-profile .edit-overlay,
-  .esports-profile .selectable-avatar,
-  .esports-profile .upload-confirm-btn {
-    transition: none;
-  }
-}
-/* =========================================================
-   PEACE PROFILE — LOCAL PREMIUM LOADER
-   ========================================================= */
-
-.profile-local-loader {
-  min-height: 100vh;
-  width: 100%;
+.custom-upload-section {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  overflow: hidden;
-  background:
-    radial-gradient(
-      circle at 50% 42%,
-      rgba(190, 20, 35, 0.16),
-      transparent 35%
-    ),
-    linear-gradient(145deg, #080808, #111 55%, #080808);
-  color: #fff;
-  text-align: center;
-  padding: 30px 20px;
-  box-sizing: border-box;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ca-border);
 }
 
-.profile-local-loader::before,
-.profile-local-loader::after {
-  content: "";
-  position: absolute;
-  width: 320px;
-  height: 320px;
-  border: 1px solid rgba(255, 45, 55, 0.09);
-  border-radius: 50%;
-  pointer-events: none;
+.custom-upload-section input[type="file"] {
+  font-size: 0.84rem;
+  color: var(--ca-muted);
 }
 
-.profile-local-loader::before {
-  animation: profileLoaderPulse 3s ease-in-out infinite;
-}
-
-.profile-local-loader::after {
-  width: 440px;
-  height: 440px;
-  animation: profileLoaderPulse 3s ease-in-out infinite 0.7s;
-}
-
-.profile-loader-orbit {
-  width: 104px;
-  height: 104px;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.08);
-  border-top-color: #ff303b;
-  border-right-color: #ff303b;
+.upload-preview {
   display: flex;
   align-items: center;
-  justify-content: center;
-  position: relative;
-  animation: profileLoaderRotate 1.5s linear infinite;
-  box-shadow: 0 0 25px rgba(255, 35, 45, 0.12);
-  z-index: 1;
+  gap: 12px;
 }
 
-.profile-loader-core {
-  width: 70px;
-  height: 70px;
-  border-radius: 50%;
-  background: linear-gradient(145deg, #241012, #0c0c0c);
-  border: 1px solid rgba(255, 55, 65, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow:
-    inset 0 0 18px rgba(255, 35, 45, 0.2),
-    0 0 20px rgba(255, 35, 45, 0.2);
-  animation: profileLoaderCounterRotate 1.5s linear infinite;
-}
-
-.profile-loader-core span {
-  font-size: 36px;
-  font-weight: 900;
-  font-style: italic;
-  color: #ff303b;
-  text-shadow: 0 0 15px rgba(255, 35, 45, 0.8);
-}
-
-.profile-loader-brand {
-  margin-top: 27px;
-  font-size: 27px;
-  font-weight: 900;
-  letter-spacing: 5px;
-  color: #fff;
-  z-index: 1;
-}
-
-.profile-loader-brand span {
-  color: #ff303b;
-}
-
-.profile-local-loader h2 {
-  margin: 24px 0 8px;
-  font-size: 17px;
-  font-weight: 800;
-  letter-spacing: 3px;
-  color: #fff;
-  z-index: 1;
-}
-
-.profile-local-loader p {
-  margin: 0;
-  font-size: 12px;
-  color: #999;
-  letter-spacing: 0.6px;
-  z-index: 1;
-}
-
-.profile-loader-progress {
-  width: 190px;
-  height: 3px;
-  margin-top: 27px;
-  overflow: hidden;
+.upload-preview img {
+  width: 56px;
+  height: 56px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.1);
-  z-index: 1;
+  object-fit: cover;
+  border: 1px solid var(--ca-crimson);
 }
 
-.profile-loader-progress span {
-  display: block;
-  width: 45%;
-  height: 100%;
-  border-radius: inherit;
-  background: #ff303b;
-  box-shadow: 0 0 12px #ff303b;
-  animation: profileLoaderProgress 1.5s ease-in-out infinite;
-}
-
-.profile-loader-status {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 19px;
-  color: #777;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  z-index: 1;
-}
-
-.profile-loader-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #ff303b;
-  box-shadow: 0 0 10px #ff303b;
-  animation: profileLoaderBlink 1s ease-in-out infinite;
-}
-
-/* =========================================================
-   AVATAR UPDATE LOADING
-   ========================================================= */
-
-.avatar-updating {
-  pointer-events: none;
-  opacity: 0.7;
-}
-
-.avatar-option-disabled {
-  pointer-events: none;
-  opacity: 0.5;
-}
-
-.upload-confirm-btn:disabled,
-.close-modal-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.avatar-saving-status {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  margin: 15px 0;
-  color: #ff4b55;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.avatar-saving-spinner {
-  width: 15px;
-  height: 15px;
-  border: 2px solid rgba(255, 48, 59, 0.2);
-  border-top-color: #ff303b;
-  border-radius: 50%;
-  animation: profileLoaderRotate 0.7s linear infinite;
-}
-
-/* =========================================================
-   ANIMATIONS
-   ========================================================= */
-
-@keyframes profileLoaderRotate {
-  to {
-    transform: rotate(360deg);
+@media (max-width: 860px) {
+  .profile-quick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@keyframes profileLoaderCounterRotate {
-  to {
-    transform: rotate(-360deg);
-  }
-}
-
-@keyframes profileLoaderProgress {
-  0% {
-    transform: translateX(-110%);
+@media (max-width: 560px) {
+  .profile-quick-grid {
+    grid-template-columns: 1fr;
   }
 
-  100% {
-    transform: translateX(230%);
-  }
-}
-
-@keyframes profileLoaderBlink {
-  0%,
-  100% {
-    opacity: 0.35;
-  }
-
-  50% {
-    opacity: 1;
-  }
-}
-
-@keyframes profileLoaderPulse {
-  0%,
-  100% {
-    transform: scale(0.9);
-    opacity: 0.3;
-  }
-
-  50% {
-    transform: scale(1.08);
-    opacity: 0.8;
-  }
-}
-
-/* =========================================================
-   MOBILE
-   ========================================================= */
-
-@media (max-width: 600px) {
-  .profile-local-loader {
-    min-height: 100vh;
-  }
-
-  .profile-loader-orbit {
-    width: 90px;
-    height: 90px;
-  }
-
-  .profile-loader-core {
-    width: 60px;
-    height: 60px;
-  }
-
-  .profile-loader-core span {
-    font-size: 31px;
-  }
-
-  .profile-loader-brand {
-    font-size: 23px;
-  }
-
-  .profile-local-loader h2 {
-    font-size: 15px;
-  }
-}
-
-/* Accessibility */
-@media (prefers-reduced-motion: reduce) {
-  .profile-loader-orbit,
-  .profile-loader-core,
-  .profile-loader-progress span,
-  .profile-loader-dot,
-  .profile-saving-spinner,
-  .avatar-saving-spinner,
-  .profile-local-loader::before,
-  .profile-local-loader::after {
-    animation: none !important;
+  .default-avatars-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

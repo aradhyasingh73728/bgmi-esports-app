@@ -11,6 +11,8 @@
     "axios": "^1.13.2",
     "canvas-confetti": "^1.9.4",
     "firebase": "^12.8.0",
+    "framer-motion": "^15.0.1",
+    "lucide-react": "^1.88.0",
     "qrcode.react": "^4.2.0",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
@@ -19,15 +21,16 @@
     "web-vitals": "^2.1.4"
   },
   "scripts": {
+    "dev": "PORT=3000 HOST=0.0.0.0 DANGEROUSLY_DISABLE_HOST_CHECK=true BROWSER=none react-scripts start",
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
+    "lint": "eslint src",
     "eject": "react-scripts eject"
   },
   "eslintConfig": {
     "extends": [
-      "react-app",
-      "react-app/jest"
+      "react-app"
     ]
   },
   "browserslist": {

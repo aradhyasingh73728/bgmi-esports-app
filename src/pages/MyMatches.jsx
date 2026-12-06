@@ -1,55 +1,36 @@
+import React, { memo, useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import {
-  memo,
-  useState,
-  useEffect,
-  useCallback,
-  useRef,
-} from "react";
-
-import { supabase } from "../supabaseClient";
-
+  Crosshair,
+  Copy,
+  Check,
+  KeyRound,
+  Clock,
+  RefreshCw,
+  Trophy,
+  Calendar,
+  MapPin,
+  ShieldCheck,
+  AlertTriangle,
+} from "lucide-react";
+import { useToast } from "../context/ToastContext";
+import { getProfileId, getAuthHeaders } from "../utils/security";
+import { subscribeTableChanges } from "../utils/realtimeSync";
 import "./MyMatches.css";
-
-/* ============================================================
-   API
-   ============================================================ */
 
 const API_URL =
   window.location.hostname === "localhost"
     ? "http://localhost:5002"
     : "https://deposit-and-join-tournament-server-5002.onrender.com";
 
-/* ============================================================
-   HELPERS (component ke bahar, baar baar nahi bante)
-   ============================================================ */
-
-const getProfileId = () => {
-  try {
-    const user = JSON.parse(
-      localStorage.getItem("bgmi_user") || "null"
-    );
-
-    return (
-      user?.profile_id ||
-      user?.user?.profile_id ||
-      ""
-    );
-  } catch (error) {
-    console.error("Failed to read user:", error);
-    return "";
-  }
-};
-
-const cacheKeyFor = (profileId) =>
-  `bgmi_my_matches_v1_${profileId}`;
+const cacheKeyFor = (profileId) => `bgmi_my_matches_v1_${profileId}`;
 
 const readCache = (profileId) => {
   if (!profileId) return [];
-
   try {
     const raw = localStorage.getItem(cacheKeyFor(profileId));
     const parsed = raw ? JSON.parse(raw) : [];
-
     return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
@@ -58,36 +39,19 @@ const readCache = (profileId) => {
 
 const writeCache = (profileId, list) => {
   if (!profileId) return;
-
   try {
-    localStorage.setItem(
-      cacheKeyFor(profileId),
-      JSON.stringify(list)
-    );
+    localStorage.setItem(cacheKeyFor(profileId), JSON.stringify(list));
   } catch {
-    /* storage full ya blocked ho to ignore */
+    /* ignore quota errors */
   }
 };
 
 const removeDuplicateMatches = (matches) => {
   const uniqueMap = new Map();
-
   matches.forEach((match) => {
-    const tournamentId =
-      match.tournament_id ??
-      match.tournamentId ??
-      "";
-
-    const bgmiId =
-      match.bgmi_id ??
-      match.bgmiId ??
-      "";
-
-    const profileId =
-      match.profile_id ??
-      match.profileId ??
-      "";
-
+    const tournamentId = match.tournament_id ?? match.tournamentId ?? "";
+    const bgmiId = match.bgmi_id ?? match.bgmiId ?? "";
+    const profileId = match.profile_id ?? match.profileId ?? "";
     const matchId = match.id ?? "";
 
     const uniqueKey = matchId
@@ -98,7 +62,6 @@ const removeDuplicateMatches = (matches) => {
       uniqueMap.set(uniqueKey, match);
     }
   });
-
   return Array.from(uniqueMap.values());
 };
 
@@ -115,341 +78,240 @@ const formatTeamType = (teamType) => {
     duo: "Duo",
     squad: "Squad",
   };
-
-  return (
-    types[teamType?.toLowerCase()] ||
-    teamType ||
-    "-"
-  );
+  return types[teamType?.toLowerCase()] || teamType || "—";
 };
 
-/* ============================================================
-   MATCH CARD (memo: data na badle to dobara render nahi hota)
-   ============================================================ */
+const MatchCard = memo(({ match, index, onCopy }) => {
+  const [copiedField, setCopiedField] = useState("");
 
-const MatchCard = memo(({ match, index }) => {
-  const fee =
-    match.entry_fee ??
-    match.entryFee ??
-    match.entry ??
-    null;
-
-  const prize =
-    match.prize_pool ??
-    match.prizePool ??
-    match.winnerPrize ??
-    null;
-
-  const perKill =
-    match.per_kill ??
-    match.perKill ??
-    null;
-
-  const teamType =
-    match.team_type ??
-    match.teamType ??
-    null;
-
+  const fee = match.entry_fee ?? match.entryFee ?? match.entry ?? null;
+  const prize = match.prize_pool ?? match.prizePool ?? match.winnerPrize ?? null;
+  const perKill = match.per_kill ?? match.perKill ?? null;
+  const teamType = match.team_type ?? match.teamType ?? null;
   const mode = match.mode ?? null;
-
   const map = match.map ?? null;
-
-  const rulesShort =
-    match.rules_short ??
-    match.rulesShort ??
-    null;
-
+  const rulesShort = match.rules_short ?? match.rulesShort ?? null;
   const gun = match.gun ?? null;
+  const tournamentId = match.tournament_id ?? match.tournamentId ?? null;
+  const gameName = match.player_name ?? match.game_name ?? match.playerName ?? "—";
+  const tournamentName = match.tournament_name ?? match.tournamentName ?? "Tournament";
+  const matchDate = match.date ?? "—";
+  const matchTime = match.time ?? "—";
+  const bgmiId = match.bgmi_id ?? match.bgmiId ?? "—";
+  const roomId = match.room_id ?? match.roomId ?? "";
+  const roomPassword = match.room_password ?? match.roomPassword ?? "";
 
-  const tournamentId =
-    match.tournament_id ??
-    match.tournamentId ??
-    null;
-
-  const gameName =
-    match.player_name ??
-    match.game_name ??
-    match.playerName ??
-    "-";
-
-  const tournamentName =
-    match.tournament_name ??
-    match.tournamentName ??
-    "Tournament";
-
-  const matchDate = match.date ?? "-";
-
-  const matchTime = match.time ?? "-";
-
-  const bgmiId =
-    match.bgmi_id ??
-    match.bgmiId ??
-    "-";
-
-  const roomId =
-    match.room_id ??
-    match.roomId ??
-    "";
-
-  const roomPassword =
-    match.room_password ??
-    match.roomPassword ??
-    "";
+  const handleCopy = async (label, value) => {
+    if (!value) return;
+    try {
+      await navigator.clipboard.writeText(String(value));
+      setCopiedField(label);
+      onCopy(`${label} copied to clipboard.`);
+      window.setTimeout(() => setCopiedField(""), 1800);
+    } catch {
+      onCopy(`Unable to copy ${label}.`, "error");
+    }
+  };
 
   return (
-    <div className="ak-my-matches-card">
-
-      {/* CARD HEADER */}
-
+    <motion.article
+      className="ak-my-matches-card"
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25, delay: Math.min(index * 0.04, 0.24) }}
+    >
       <div className="ak-my-matches-card-header">
+        <div className="ak-my-matches-title-wrap">
+          {tournamentId && (
+            <span className="ak-my-matches-id ca-mono">#{tournamentId}</span>
+          )}
+          <h3>{tournamentName}</h3>
+        </div>
 
-        <h3>{tournamentName}</h3>
-
-        <span className="ak-my-matches-status">
-          Registered
+        <span
+          className={`ak-my-matches-status ${
+            roomId ? "is-ready" : "is-registered"
+          }`}
+        >
+          <ShieldCheck size={13} />
+          {roomId ? "Room Ready" : "Registered"}
         </span>
-
       </div>
 
-      {/* MATCH DETAILS */}
+      <div className="ak-my-matches-meta-strip">
+        {map && (
+          <div className="ak-meta-chip">
+            <MapPin size={13} />
+            <span>{map}</span>
+          </div>
+        )}
+        <div className="ak-meta-chip">
+          <Calendar size={13} />
+          <span>{matchDate}</span>
+        </div>
+        <div className="ak-meta-chip">
+          <Clock size={13} />
+          <span>{matchTime}</span>
+        </div>
+      </div>
 
       <div className="ak-my-matches-details">
-
-        {tournamentId && (
-
-          <div className="ak-my-matches-row">
-
-            <span>Tournament ID:</span>
-
-            <span className="ak-my-matches-highlight">
-              {tournamentId}
-            </span>
-
-          </div>
-
-        )}
-
         <div className="ak-my-matches-row">
-
-          <span>Game Name:</span>
-
-          <span className="ak-my-matches-highlight">
-            {gameName}
-          </span>
-
+          <span>IGN / Player</span>
+          <strong className="ak-my-matches-highlight">{gameName}</strong>
         </div>
 
         <div className="ak-my-matches-row">
-
-          <span>Game ID:</span>
-
-          <span className="ak-my-matches-highlight">
-            {bgmiId}
-          </span>
-
+          <span>BGMI ID</span>
+          <strong className="ak-my-matches-highlight ca-mono">{bgmiId}</strong>
         </div>
 
         {teamType && (
-
           <div className="ak-my-matches-row">
-
-            <span>Team Type:</span>
-
-            <span>
-              {formatTeamType(teamType)}
-            </span>
-
+            <span>Team Format</span>
+            <strong>{formatTeamType(teamType)}</strong>
           </div>
-
         )}
 
         {mode && (
-
           <div className="ak-my-matches-row">
-
-            <span>Mode:</span>
-
-            <span>{mode}</span>
-
+            <span>Mode</span>
+            <strong>{mode}</strong>
           </div>
-
-        )}
-
-        {map && (
-
-          <div className="ak-my-matches-row">
-
-            <span>Map:</span>
-
-            <span>{map}</span>
-
-          </div>
-
         )}
 
         {gun && (
-
           <div className="ak-my-matches-row">
-
-            <span>Gun:</span>
-
-            <span>{gun}</span>
-
+            <span>Weapon Rule</span>
+            <strong>{gun}</strong>
           </div>
-
-        )}
-
-        {rulesShort && (
-
-          <div className="ak-my-matches-row">
-
-            <span>Rules:</span>
-
-            <span>{rulesShort}</span>
-
-          </div>
-
         )}
 
         <div className="ak-my-matches-row">
-
-          <span>Entry:</span>
-
-          <span>
-            {fee !== null && fee !== ""
-              ? `₹${fee}`
-              : "-"}
-          </span>
-
+          <span>Entry Fee</span>
+          <strong className="ca-mono">
+            {fee !== null && fee !== "" ? `₹${fee}` : "—"}
+          </strong>
         </div>
 
         {perKill !== null && perKill !== "" && (
-
           <div className="ak-my-matches-row">
-
-            <span>Per Kill:</span>
-
-            <span className="ak-my-matches-highlight">
-              ₹{perKill}
-            </span>
-
+            <span>Per Kill</span>
+            <strong className="ak-my-matches-highlight ca-mono">₹{perKill}</strong>
           </div>
-
         )}
 
         {prize !== null && prize !== "" && (
-
           <div className="ak-my-matches-row">
-
-            <span>Prize:</span>
-
-            <span className="ak-my-matches-prize">
-              ₹{prize}
-            </span>
-
+            <span>Prize Pool</span>
+            <strong className="ak-my-matches-prize ca-mono">₹{prize}</strong>
           </div>
-
         )}
 
-        <div className="ak-my-matches-row">
-
-          <span>Date:</span>
-
-          <span>{matchDate}</span>
-
-        </div>
-
-        <div className="ak-my-matches-row">
-
-          <span>Time:</span>
-
-          <span>{matchTime}</span>
-
-        </div>
-
-        {/* ROOM DETAILS */}
-
-        {roomId ? (
-
-          <div className="ak-my-matches-room">
-
-            <div className="ak-my-matches-row">
-
-              <span>Custom ID:</span>
-
-              <strong>{roomId}</strong>
-
-            </div>
-
-            <div className="ak-my-matches-row">
-
-              <span>Custom Password:</span>
-
-              <strong>
-                {roomPassword || "-"}
-              </strong>
-
-            </div>
-
+        {rulesShort && (
+          <div className="ak-my-matches-rules-note">
+            <span>Note:</span> {rulesShort}
           </div>
-
-        ) : (
-
-          <div className="ak-my-matches-pending">
-            ⏳ Room details coming soon
-          </div>
-
         )}
-
       </div>
 
-    </div>
+      {roomId ? (
+        <div className="ak-my-matches-room">
+          <div className="ak-room-header">
+            <KeyRound size={15} />
+            <span>Custom Room Credentials</span>
+          </div>
+
+          <div className="ak-room-cred-grid">
+            <div className="ak-room-cred-box">
+              <span className="ak-room-cred-label">Room ID</span>
+              <div className="ak-room-cred-val-row">
+                <strong className="ca-mono">{roomId}</strong>
+                <button
+                  type="button"
+                  className="ak-copy-btn"
+                  onClick={() => handleCopy("Room ID", roomId)}
+                  aria-label="Copy Room ID"
+                >
+                  {copiedField === "Room ID" ? (
+                    <Check size={14} />
+                  ) : (
+                    <Copy size={14} />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <div className="ak-room-cred-box">
+              <span className="ak-room-cred-label">Password</span>
+              <div className="ak-room-cred-val-row">
+                <strong className="ca-mono">{roomPassword || "—"}</strong>
+                {roomPassword && (
+                  <button
+                    type="button"
+                    className="ak-copy-btn"
+                    onClick={() => handleCopy("Room Password", roomPassword)}
+                    aria-label="Copy Room Password"
+                  >
+                    {copiedField === "Room Password" ? (
+                      <Check size={14} />
+                    ) : (
+                      <Copy size={14} />
+                    )}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="ak-my-matches-pending">
+          <Clock size={15} />
+          <span>Room ID & password unlock 10–15 mins before match start.</span>
+        </div>
+      )}
+    </motion.article>
   );
 });
 
-/* ============================================================
-   COMPONENT
-   ============================================================ */
-
 const MyMatches = () => {
+  const toast = useToast();
   const [profileId] = useState(() => getProfileId());
-
-  // Cache se turant list dikhao, phir background me fresh data lao
-  const [allMatches, setAllMatches] = useState(() =>
-    readCache(getProfileId())
-  );
-
+  const [allMatches, setAllMatches] = useState(() => readCache(getProfileId()));
   const [isInitialLoading, setIsInitialLoading] = useState(
     () => readCache(getProfileId()).length === 0
   );
+  const [fetchError, setFetchError] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
+  const [filterTab, setFilterTab] = useState("all");
 
   const requestIdRef = useRef(0);
 
-  /* ============================================================
-     FETCH MATCHES
-     silent = true => loader nahi dikhata, fail ho to purani list rakhta hai
-     ============================================================ */
+  const handleCopyToast = useCallback(
+    (msg, type = "success") => {
+      if (type === "error") toast.error(msg);
+      else toast.success(msg);
+    },
+    [toast]
+  );
 
   const fetchMatches = useCallback(
     async (silent = false) => {
       if (!profileId) {
-        console.error("No profileId found");
-
         setAllMatches([]);
         setIsInitialLoading(false);
-
         return;
       }
 
       const currentRequestId = ++requestIdRef.current;
+      if (!silent) setFetchError("");
 
       try {
         const res = await fetch(
-          `${API_URL}/api/my-matches?profileId=${encodeURIComponent(
-            profileId
-          )}`,
+          `${API_URL}/api/my-matches?profileId=${encodeURIComponent(profileId)}`,
           {
             method: "GET",
+            headers: getAuthHeaders({ Accept: "application/json" }),
             cache: "no-store",
           }
         );
@@ -457,286 +319,224 @@ const MyMatches = () => {
         const data = await res.json().catch(() => ({}));
 
         if (!res.ok) {
-          throw new Error(
-            data?.message ||
-            data?.error ||
-            `HTTP ${res.status}`
-          );
+          throw new Error(data?.message || data?.error || `HTTP ${res.status}`);
         }
 
-        // Purana response ignore karo
         if (currentRequestId !== requestIdRef.current) return;
 
-        const matches = Array.isArray(data.matches)
-          ? data.matches
-          : [];
+        const matches = Array.isArray(data.matches) ? data.matches : [];
+        const nextList = sortMatches(removeDuplicateMatches(matches));
 
-        const nextList = sortMatches(
-          removeDuplicateMatches(matches)
-        );
-
-        // Data same ho to re-render hi nahi
         setAllMatches((previous) =>
           JSON.stringify(previous) === JSON.stringify(nextList)
             ? previous
             : nextList
         );
-
         writeCache(profileId, nextList);
+        setFetchError("");
       } catch (error) {
         if (currentRequestId !== requestIdRef.current) return;
-
-        console.error(
-          silent ? "Silent fetch error:" : "Initial fetch error:",
-          error
-        );
-
-        // Background refresh fail ho to purani list dikhti rahe
         if (!silent) {
-          setAllMatches((previous) =>
-            previous.length > 0 ? previous : []
-          );
+          setFetchError(error.message || "Unable to fetch registrations.");
+          setAllMatches((previous) => (previous.length > 0 ? previous : []));
         }
       } finally {
         if (currentRequestId === requestIdRef.current) {
           setIsInitialLoading(false);
+          setRefreshing(false);
         }
       }
     },
     [profileId]
   );
 
-  /* ============================================================
-     INITIAL LOAD
-     ============================================================ */
-
   useEffect(() => {
     fetchMatches(false);
-
     return () => {
-      // Pending responses ko invalidate karo
       requestIdRef.current += 1;
     };
   }, [fetchMatches]);
-
-  /* ============================================================
-     LIVE UPDATES
-     1) Supabase realtime (room id/password aate hi turant update)
-     2) Tab wapas khule/internet aaye to refresh
-     3) 30 sec backup polling (sirf jab tab visible ho)
-     ============================================================ */
 
   useEffect(() => {
     if (!profileId) return undefined;
 
     let timer;
-
     const scheduleRefresh = () => {
       clearTimeout(timer);
-
       timer = setTimeout(() => fetchMatches(true), 400);
     };
 
-    const channel = supabase
-      .channel(`my-matches-live-${profileId}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "tournament_joins",
-          filter: `profile_id=eq.${profileId}`,
-        },
-        scheduleRefresh
-      )
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "create_tournament",
-        },
-        scheduleRefresh
-      )
-      .subscribe();
+    const unsubJoins = subscribeTableChanges({
+      channelPrefix: "mymatches-joins",
+      table: "tournament_joins",
+      filter: `profile_id=eq.${profileId}`,
+      pollIntervalMs: 12000,
+      onEvent: scheduleRefresh,
+      onSync: (status) => {
+        if (status === "resumed" || status === "online" || status === "poll") {
+          fetchMatches(true);
+        }
+      },
+    });
 
-    const onVisible = () => {
-      if (document.visibilityState === "visible") {
-        fetchMatches(true);
-      }
-    };
-
-    const onOnline = () => fetchMatches(true);
-
-    document.addEventListener("visibilitychange", onVisible);
-    window.addEventListener("online", onOnline);
-
-    const poll = setInterval(() => {
-      if (document.visibilityState === "visible") {
-        fetchMatches(true);
-      }
-    }, 30000);
+    const unsubTournaments = subscribeTableChanges({
+      channelPrefix: "mymatches-tour",
+      table: "create_tournament",
+      pollIntervalMs: 0,
+      onEvent: scheduleRefresh,
+    });
 
     return () => {
       clearTimeout(timer);
-      clearInterval(poll);
-
-      supabase.removeChannel(channel);
-
-      document.removeEventListener("visibilitychange", onVisible);
-      window.removeEventListener("online", onOnline);
+      unsubJoins();
+      unsubTournaments();
     };
   }, [profileId, fetchMatches]);
 
-  /* ============================================================
-     PEACE LOADING SCREEN (sirf jab cache khali ho)
-     ============================================================ */
+  const counts = useMemo(() => {
+    const ready = allMatches.filter((m) => Boolean(m.room_id ?? m.roomId)).length;
+    return {
+      all: allMatches.length,
+      ready,
+      pending: allMatches.length - ready,
+    };
+  }, [allMatches]);
 
-  if (isInitialLoading && allMatches.length === 0) {
-    return (
-      <div className="ak-my-matches-page">
-
-        <div className="ak-my-matches-container">
-
-          <div className="ak-matches-loading-screen">
-
-            <div className="ak-matches-loader-card">
-
-              <div className="ak-matches-loader-top">
-                <span className="ak-matches-live-dot"></span>
-                <span>PEACE ESPORTS SYSTEM</span>
-              </div>
-
-              <div className="ak-matches-loader-visual">
-
-                <div className="ak-matches-ring ak-matches-ring-one"></div>
-
-                <div className="ak-matches-ring ak-matches-ring-two"></div>
-
-                <div className="ak-matches-ring ak-matches-ring-three"></div>
-
-                <div className="ak-matches-loader-center">
-                  <span className="ak-matches-loader-vs">
-                    VS
-                  </span>
-
-                  <span className="ak-matches-loader-logo">
-                    PEACE
-                  </span>
-                </div>
-
-              </div>
-
-              <div className="ak-matches-loader-content">
-
-                <h2>LOADING MY MATCHES</h2>
-
-                <p>
-                  Fetching your tournament registrations...
-                </p>
-
-              </div>
-
-              <div className="ak-matches-progress">
-
-                <div className="ak-matches-progress-track">
-                  <div className="ak-matches-progress-fill"></div>
-                </div>
-
-              </div>
-
-              <div className="ak-matches-loader-status">
-
-                <span>CONNECTING TO MATCH SERVER</span>
-
-                <div className="ak-matches-loader-dots">
-                  <span></span>
-                  <span></span>
-                  <span></span>
-                </div>
-
-              </div>
-
-              <div className="ak-matches-loader-footer">
-                <span>PEACE ESPORTS</span>
-                <span>MY MATCHES</span>
-              </div>
-
-              <div className="ak-matches-loader-scan"></div>
-
-            </div>
-
-          </div>
-
-        </div>
-
-      </div>
-    );
-  }
-
-  /* ============================================================
-     RENDER
-     ============================================================ */
+  const filteredMatches = useMemo(() => {
+    if (filterTab === "ready") {
+      return allMatches.filter((m) => Boolean(m.room_id ?? m.roomId));
+    }
+    if (filterTab === "pending") {
+      return allMatches.filter((m) => !(m.room_id ?? m.roomId));
+    }
+    return allMatches;
+  }, [allMatches, filterTab]);
 
   return (
-    <div className="ak-my-matches-page">
-
-      <div className="ak-my-matches-container">
-
-        {/* HEADER */}
-
-        <div className="ak-my-matches-header">
-
-          <h1>My Matches</h1>
-
-          <p>
-            Total:{" "}
-            <strong>{allMatches.length}</strong>{" "}
-            matches found
+    <div className="ca-page-shell ak-my-matches-page">
+      <header className="ca-page-header">
+        <div>
+          <span className="ca-page-eyebrow">
+            <Crosshair size={14} /> REGISTERED LOBBIES
+          </span>
+          <h1 className="ca-page-title">My Matches</h1>
+          <p className="ca-page-subtitle">
+            View your joined squads, entry details, and live Room ID & Password credentials.
           </p>
-
         </div>
 
-        {/* MATCH LIST */}
+        <button
+          type="button"
+          className="ca-btn-secondary"
+          disabled={refreshing}
+          onClick={() => {
+            setRefreshing(true);
+            fetchMatches(false);
+          }}
+        >
+          <RefreshCw size={15} className={refreshing ? "ak-spin" : ""} />
+          <span>{refreshing ? "Syncing..." : "Refresh"}</span>
+        </button>
+      </header>
 
-        {allMatches.length > 0 ? (
-
-          <div className="ak-my-matches-list">
-
-            {allMatches.map((match, index) => {
-              const cardKey =
-                match.id ??
-                `${match.tournament_id ?? match.tournamentId ?? ""}-${
-                  match.bgmi_id ?? match.bgmiId ?? ""
-                }-${index}`;
-
-              return (
-                <MatchCard
-                  key={cardKey}
-                  match={match}
-                  index={index}
-                />
-              );
-            })}
-
-          </div>
-
-        ) : (
-
-          <div className="ak-my-matches-empty">
-
-            <h2>No Matches Found</h2>
-
-            <p>
-              No matches found for your account
-            </p>
-
-          </div>
-
-        )}
-
+      {/* Filter Bar */}
+      <div className="ak-matches-filter-bar">
+        <button
+          type="button"
+          className={`ak-filter-tab ${filterTab === "all" ? "active" : ""}`}
+          onClick={() => setFilterTab("all")}
+        >
+          All ({counts.all})
+        </button>
+        <button
+          type="button"
+          className={`ak-filter-tab ${filterTab === "ready" ? "active" : ""}`}
+          onClick={() => setFilterTab("ready")}
+        >
+          Room Ready ({counts.ready})
+        </button>
+        <button
+          type="button"
+          className={`ak-filter-tab ${filterTab === "pending" ? "active" : ""}`}
+          onClick={() => setFilterTab("pending")}
+        >
+          Pending Credentials ({counts.pending})
+        </button>
       </div>
 
+      {isInitialLoading && allMatches.length === 0 ? (
+        <div className="ak-my-matches-list">
+          {[1, 2, 3, 4].map((item) => (
+            <div key={item} className="ca-skeleton ak-match-skeleton" />
+          ))}
+        </div>
+      ) : fetchError && allMatches.length === 0 ? (
+        <div className="ca-error-state">
+          <div className="ca-empty-icon">
+            <AlertTriangle size={24} />
+          </div>
+          <h3>Unable to Load Registrations</h3>
+          <p>{fetchError}</p>
+          <button
+            type="button"
+            className="ca-btn-primary"
+            onClick={() => {
+              setIsInitialLoading(true);
+              fetchMatches(false);
+            }}
+          >
+            <RefreshCw size={15} />
+            <span>Retry</span>
+          </button>
+        </div>
+      ) : filteredMatches.length > 0 ? (
+        <div className="ak-my-matches-list">
+          {filteredMatches.map((match, index) => {
+            const cardKey =
+              match.id ??
+              `${match.tournament_id ?? match.tournamentId ?? ""}-${
+                match.bgmi_id ?? match.bgmiId ?? ""
+              }-${index}`;
+            return (
+              <MatchCard
+                key={cardKey}
+                match={match}
+                index={index}
+                onCopy={handleCopyToast}
+              />
+            );
+          })}
+        </div>
+      ) : (
+        <div className="ca-empty-state">
+          <div className="ca-empty-icon">
+            <Trophy size={24} />
+          </div>
+          <h3>
+            {allMatches.length === 0
+              ? "No Registered Matches Yet"
+              : "No Matches in This Filter"}
+          </h3>
+          <p>
+            {allMatches.length === 0
+              ? "Join an active BGMI lobby from the Tournaments directory to track your slot and room details here."
+              : "Switch back to All to inspect all of your registered brackets."}
+          </p>
+          {allMatches.length === 0 ? (
+            <Link to="/tournaments" className="ca-btn-primary">
+              Browse Tournaments
+            </Link>
+          ) : (
+            <button
+              type="button"
+              className="ca-btn-secondary"
+              onClick={() => setFilterTab("all")}
+            >
+              Show All Matches
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 };

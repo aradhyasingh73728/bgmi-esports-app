@@ -1,444 +1,186 @@
-
-/* =====================================================
-   DEPOSIT QR PAGE
-   PREMIUM BLACK & RED GAMING THEME
-   QR PAYMENT | MOBILE FIRST | RESPONSIVE
-===================================================== */
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+.qr-page {
+  width: 100%;
 }
 
-/* ================= PAGE ================= */
+.qr-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
 
-.qr-page {
-  position: absolute;
-  top: 72px;
-  left: 0;
-  right: 0;
-  bottom: 110px;
-
-  width: 100%;
-  max-width: 480px;
-  margin: 0 auto;
-
-  padding: 18px 12px 20px;
-
+.qr-image-section,
+.qr-utr-card {
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--ca-surface);
+  border: 1px solid var(--ca-border);
   display: flex;
   flex-direction: column;
-  align-items: center;
-
-  overflow-x: hidden;
-  overflow-y: auto;
-
-  background:
-    radial-gradient(
-      circle at 50% 0%,
-      rgba(255, 48, 79, 0.10),
-      transparent 42%
-    ),
-    #080808;
-
-  color: #ffffff;
-  font-family: Arial, sans-serif;
-
-  scrollbar-width: none;
+  gap: 14px;
 }
-
-.qr-page::-webkit-scrollbar {
-  display: none;
-}
-
-/* ================= TITLE ================= */
-
-.qr-title {
-  width: 100%;
-  margin: 4px 0 5px;
-
-  color: #ffffff;
-  font-size: 25px;
-  font-weight: 900;
-  text-align: center;
-  letter-spacing: 0.5px;
-
-  text-shadow: 0 0 12px rgba(255, 48, 79, 0.35);
-}
-
-.qr-subtitle {
-  width: 100%;
-  margin: 0 0 12px;
-
-  color: #aaa;
-  font-size: 12px;
-  font-weight: 500;
-  text-align: center;
-}
-
-/* ================= QR SECTION ================= */
 
 .qr-image-section {
-  width: 100%;
-
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-
-  gap: 8px;
-  margin: 8px auto 18px;
+  text-align: center;
 }
-
-/* QR WHITE FRAME */
 
 .qr-image-wrapper {
-  width: 224px;
-  height: 224px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  padding: 10px;
-
+  padding: 16px;
+  border-radius: 14px;
   background: #ffffff;
-
-  border: 2px solid #ff304f;
-  border-radius: 15px;
-
-  box-shadow:
-    0 0 12px rgba(255, 48, 79, 0.25),
-    0 0 28px rgba(255, 48, 79, 0.12);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
 }
-
-/* QR IMAGE */
 
 .payment-qr-image {
   display: block;
-
-  width: 100%;
-  height: 100%;
-
-  object-fit: contain;
-  border-radius: 5px;
+  max-width: 100%;
+  height: auto;
 }
 
-/* QR TEXT */
-
 .qr-payment-text {
-  margin: 2px 0 0;
-
+  margin: 4px 0 0;
+  font-size: 1.15rem;
+  font-weight: 700;
   color: #ffffff;
-  font-size: 14px;
-  font-weight: 800;
-  text-align: center;
 }
 
 .qr-payment-note {
-  color: #999;
-  font-size: 11px;
-  text-align: center;
+  font-size: 0.82rem;
+  color: var(--ca-muted);
 }
 
-/* ================= UTR SECTION ================= */
-
 .utr-section {
-  width: 100%;
-  max-width: 390px;
-
   display: flex;
   flex-direction: column;
   gap: 8px;
-
-  margin: 0 auto 16px;
 }
 
 .utr-section label {
-  color: #f2f2f2;
-  font-size: 13px;
+  font-size: 0.82rem;
   font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ca-muted);
 }
 
 .utr-section input {
   width: 100%;
-  height: 48px;
-
+  min-height: 48px;
   padding: 0 14px;
-
-  outline: none;
-
-  background: #141414;
-  border: 1px solid #383838;
-  border-radius: 9px;
-
+  border-radius: 10px;
+  border: 1px solid var(--ca-border);
+  background: rgba(9, 9, 9, 0.72);
   color: #ffffff;
-
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: 2px;
-
-  transition: 0.2s ease;
-}
-
-.utr-section input::placeholder {
-  color: #666;
-  font-size: 14px;
-  letter-spacing: 1px;
+  font-family: var(--ca-font-mono);
+  font-size: 1.05rem;
+  letter-spacing: 0.1em;
 }
 
 .utr-section input:focus {
-  border-color: #ff304f;
-
-  box-shadow:
-    0 0 0 2px rgba(255, 48, 79, 0.12),
-    0 0 12px rgba(255, 48, 79, 0.10);
+  outline: none;
+  border-color: var(--ca-crimson);
 }
 
-.utr-section input:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-/* ================= UTR HINT ================= */
-
-.utr-hint {
+.utr-hint,
+.utr-success {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   margin: 0;
-
-  color: #ff5368;
-  font-size: 11px;
+  font-size: 0.82rem;
   font-weight: 600;
 }
 
-.utr-success {
-  margin: 0;
-
-  color: #22c55e;
-  font-size: 11px;
-  font-weight: 700;
+.utr-hint {
+  color: #fbbf24;
 }
 
-/* ================= SUBMIT BUTTON ================= */
+.utr-success {
+  color: #4ade80;
+}
 
 .submit-btn {
   width: 100%;
-  max-width: 390px;
   min-height: 48px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  margin: 2px auto 0;
-  padding: 12px 16px;
-
-  border: 1px solid #ff5368;
-  border-radius: 10px;
-
-  background: linear-gradient(
-    135deg,
-    #ff304f,
-    #c90027
-  );
-
-  color: #ffffff;
-
-  font-size: 14px;
-  font-weight: 900;
-  letter-spacing: 0.5px;
-
-  cursor: pointer;
-
-  box-shadow:
-    0 5px 16px rgba(255, 48, 79, 0.20);
-
-  transition: 0.2s ease;
 }
-
-.submit-btn:active:not(:disabled) {
-  transform: scale(0.98);
-}
-
-.submit-btn:hover:not(:disabled) {
-  background: linear-gradient(
-    135deg,
-    #ff4964,
-    #e00030
-  );
-
-  box-shadow:
-    0 5px 20px rgba(255, 48, 79, 0.35);
-}
-
-.submit-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-  box-shadow: none;
-}
-
-/* ================= SECURITY NOTE ================= */
 
 .qr-security-note {
-  width: 100%;
-  max-width: 390px;
-
-  margin: 12px auto 5px;
-
-  color: #777;
-  font-size: 10px;
-  line-height: 1.5;
-  text-align: center;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ca-muted);
+  line-height: 1.45;
 }
 
-/* ================= SUCCESS SCREEN ================= */
+.qr-security-note svg {
+  color: var(--ca-crimson);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
 
 .qr-success {
-  position: absolute;
-  top: 72px;
-  left: 0;
-  right: 0;
-  bottom: 110px;
+  display: flex;
+  justify-content: center;
+  padding-top: 24px;
+}
 
+.qr-success-card {
+  width: 100%;
+  max-width: 460px;
+  padding: 32px 24px;
+  border-radius: 16px;
+  background: var(--ca-surface);
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-
-  padding: 20px;
-
-  overflow-y: auto;
-
-  background:
-    radial-gradient(
-      circle at center,
-      rgba(34, 197, 94, 0.10),
-      transparent 55%
-    ),
-    #080808;
-
-  color: #ffffff;
-  text-align: center;
+  gap: 10px;
 }
 
-.success-icon {
-  width: 75px;
-  height: 75px;
-
-  display: flex;
+.qr-success-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-
-  margin-bottom: 18px;
-
-  border: 2px solid #22c55e;
-  border-radius: 50%;
-
-  background: rgba(34, 197, 94, 0.10);
-
-  font-size: 35px;
-
-  box-shadow:
-    0 0 22px rgba(34, 197, 94, 0.20);
+  background: rgba(34, 197, 94, 0.14);
+  color: #4ade80;
 }
 
-.qr-success h2 {
-  margin: 0 0 12px;
-
+.qr-success-card h2 {
+  margin: 0;
+  font-family: var(--ca-font-display);
+  font-size: 1.7rem;
+  text-transform: uppercase;
   color: #ffffff;
-  font-size: 22px;
-  font-weight: 900;
 }
 
-.qr-success p {
-  margin: 5px 0;
-
-  color: #c5c5c5;
-  font-size: 13px;
+.qr-success-card p {
+  margin: 0;
+  color: #e4e4e7;
 }
 
-/* ================= DESKTOP ================= */
-
-@media (min-width: 481px) {
-  .qr-page {
-    top: 0;
-    bottom: 0;
-
-    padding: 82px 16px 120px;
-
-    border-left: 1px solid rgba(255, 255, 255, 0.04);
-    border-right: 1px solid rgba(255, 255, 255, 0.04);
-  }
-
-  .qr-success {
-    top: 0;
-    bottom: 0;
-  }
+.qr-success-utr {
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(9, 9, 9, 0.65);
+  border: 1px solid var(--ca-border);
+  font-size: 0.88rem;
+  color: #ffffff;
 }
 
-/* ================= MOBILE ================= */
-
-@media (max-width: 480px) {
-  .qr-page {
-    top: 72px;
-    bottom: 110px;
-
-    padding: 15px 10px 20px;
-  }
-
-  .qr-title {
-    font-size: 23px;
-  }
-
-  .qr-image-wrapper {
-    width: 205px;
-    height: 205px;
-  }
-
-  .qr-image-section {
-    margin: 7px auto 15px;
-  }
-
-  .utr-section {
-    gap: 7px;
-    margin-bottom: 13px;
-  }
-
-  .utr-section input {
-    height: 46px;
-  }
-
-  .submit-btn {
-    min-height: 46px;
-  }
+.qr-redirect-note {
+  font-size: 0.82rem;
+  color: var(--ca-muted) !important;
 }
 
-/* ================= SMALL MOBILE ================= */
-
-@media (max-width: 360px) {
-  .qr-page {
-    padding-left: 8px;
-    padding-right: 8px;
-  }
-
-  .qr-title {
-    font-size: 21px;
-  }
-
-  .qr-image-wrapper {
-    width: 185px;
-    height: 185px;
-  }
-
-  .qr-payment-text {
-    font-size: 12px;
-  }
-
-  .utr-section input {
-    height: 44px;
-    font-size: 14px;
-  }
-
-  .submit-btn {
-    font-size: 13px;
+@media (max-width: 768px) {
+  .qr-grid {
+    grid-template-columns: 1fr;
   }
 }

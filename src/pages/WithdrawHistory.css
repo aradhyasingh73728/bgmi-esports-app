@@ -1,679 +1,15 @@
-
-/* =====================================================
-   WITHDRAW HISTORY - PREMIUM BGMI ESPORTS THEME
-   FIXED HEADER + FIXED FILTERS
-   ONLY WITHDRAW CARDS SCROLL
-   BLACK / RED GAMING UI
-===================================================== */
-
-/* ================= VARIABLES ================= */
-
-:root {
-  --wh-bg: #080808;
-  --wh-card: #151011;
-  --wh-card-dark: #100d0e;
-  --wh-text: #f5f5f5;
-  --wh-muted: #a49a9d;
-  --wh-red: #ff304f;
-  --wh-red-dark: #a90020;
-  --wh-green: #22c55e;
-  --wh-gold: #ffbd57;
-  --wh-blue: #60a5fa;
-}
-
-/* ================= GLOBAL ================= */
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html,
-body {
-  margin: 0;
-  padding: 0;
-  min-height: 100%;
-  background: #080808;
-  color: var(--wh-text);
-}
-
-/* ================= MAIN PAGE ================= */
-
 .withdraw-history-page {
-  position: absolute;
-
-  top: 72px;
-  left: 0;
-  right: 0;
-  bottom: 110px;
-
   width: 100%;
-  height: auto;
-  min-height: 0;
-
-  padding: 10px 9px 0;
-
-  display: flex;
-  flex-direction: column;
-
-  background:
-    radial-gradient(
-      circle at 50% 0%,
-      rgba(160, 0, 25, 0.13),
-      transparent 42%
-    ),
-    #080808;
-
-  color: var(--wh-text);
-
-  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
-  font-size: 12px;
-  line-height: 1.4;
-
-  overflow: hidden !important;
-  overscroll-behavior: none;
 }
 
-/* ================= HEADER ================= */
-
-.withdraw-history-header {
-  position: relative;
-  z-index: 5;
-
-  flex: 0 0 auto;
-  width: 100%;
-
-  margin: 0 0 9px;
-  padding: 13px 14px;
-
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-
-  border-radius: 15px;
-
-  background: linear-gradient(
-    135deg,
-    #281317,
-    #100d0e
-  );
-
-  border: 1px solid rgba(255, 40, 65, 0.3);
-
-  box-shadow:
-    0 8px 25px rgba(0, 0, 0, 0.4),
-    inset 0 1px rgba(255, 255, 255, 0.04);
-
-  overflow: hidden;
-}
-
-.withdraw-history-header::before {
-  content: "";
-
-  position: absolute;
-  top: 0;
-  left: 15%;
-
-  width: 70%;
-  height: 2px;
-
-  background: linear-gradient(
-    90deg,
-    transparent,
-    #ff304f,
-    #ff7185,
-    #ff304f,
-    transparent
-  );
-
-  box-shadow: 0 0 12px #ff304f;
-}
-
-.withdraw-header-title {
-  min-width: 0;
-  flex: 1;
-}
-
-.withdraw-header-title h1 {
-  margin: 0 0 5px;
-
-  font-size: 21px;
-  line-height: 1.2;
-  font-weight: 950;
-  letter-spacing: 0.5px;
-
-  background: linear-gradient(
-    135deg,
-    #ffffff,
-    #ff526b
-  );
-
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.withdraw-total-count {
-  font-size: 11px;
-  font-weight: 700;
-  color: #c0b3b6;
-}
-
-/* ================= FILTER TABS ================= */
-
-.withdraw-filter-tabs {
-  position: relative;
-  z-index: 5;
-
-  flex: 0 0 auto;
-  width: 100%;
-
-  display: flex;
-  align-items: center;
-  gap: 7px;
-
-  margin: 0 0 10px;
-  padding: 6px;
-
-  background: linear-gradient(
-    145deg,
-    #1b1214,
-    #100d0e
-  );
-
-  border-radius: 12px;
-  border: 1px solid rgba(255, 65, 85, 0.2);
-
-  overflow-x: auto;
-  overflow-y: hidden;
-
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-x: contain;
-}
-
-.withdraw-filter-tabs::-webkit-scrollbar {
-  display: none;
-}
-
-.withdraw-filter-tab {
-  position: relative;
-
-  flex: 1 0 auto;
-  min-width: 75px;
-  height: 36px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  padding: 7px 12px;
-
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 9px;
-
-  background: #1b1718;
-  color: #aaa0a2;
-
-  font-family: inherit;
-  font-size: 11px;
-  font-weight: 850;
-
-  white-space: nowrap;
-  text-align: center;
-
-  cursor: pointer;
-  transition: all 0.22s ease;
-}
-
-.withdraw-filter-tab:hover:not(.active) {
-  background: rgba(255, 40, 65, 0.09);
-  color: #ffffff;
-  border-color: rgba(255, 40, 65, 0.25);
-}
-
-.withdraw-filter-tab.active {
-  background: linear-gradient(
-    135deg,
-    #e51d3d,
-    #a90020
-  );
-
-  color: #ffffff;
-
-  border-color: rgba(255, 100, 120, 0.35);
-
-  box-shadow:
-    0 5px 15px rgba(210, 0, 35, 0.25),
-    inset 0 1px rgba(255, 255, 255, 0.12);
-}
-
-.withdraw-filter-tab:active {
-  transform: scale(0.97);
-}
-
-/* ================= HISTORY LIST SCROLL ================= */
-
-.withdraw-history-list {
-  position: relative;
-  z-index: 1;
-
-  width: 100%;
-  min-width: 0;
-
-  flex: 1 1 0;
-  min-height: 0;
-
-  display: flex;
-  flex-direction: column;
-
-  gap: 10px;
-
-  padding: 2px 1px 25px;
-
-  overflow-x: hidden;
-  overflow-y: auto;
-
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-y: contain;
-
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-.withdraw-history-list::-webkit-scrollbar {
-  display: none;
-}
-
-/* ================= WITHDRAW CARD ================= */
-
-.withdraw-history-card {
-  position: relative;
-
-  flex: 0 0 auto;
-  width: 100%;
-  min-width: 0;
-
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-
-  gap: 10px;
-
-  padding: 13px 14px;
-
-  border-radius: 14px;
-
-  background: linear-gradient(
-    150deg,
-    rgba(35, 17, 21, 0.98),
-    rgba(15, 13, 14, 0.99)
-  );
-
-  border: 1px solid rgba(255, 45, 70, 0.22);
-
-  box-shadow:
-    0 9px 22px rgba(0, 0, 0, 0.35),
-    inset 0 1px rgba(255, 255, 255, 0.025);
-
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.withdraw-history-card:hover {
-  border-color: rgba(255, 45, 70, 0.48);
-
-  box-shadow:
-    0 10px 25px rgba(0, 0, 0, 0.45),
-    0 0 14px rgba(220, 0, 35, 0.08);
-}
-
-/* ================= LEFT CONTENT ================= */
-
-.withdraw-card-left {
-  flex: 1;
-  min-width: 0;
-}
-
-/* ================= AMOUNT ================= */
-
-.withdraw-amount-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-
-  gap: 7px;
-  margin-bottom: 6px;
-}
-
-.withdraw-amount {
-  font-size: 19px;
-  line-height: 1.2;
-  font-weight: 950;
-
-  color: #ffbd57;
-
-  text-shadow: 0 0 12px rgba(255, 184, 77, 0.12);
-
-  overflow-wrap: anywhere;
-}
-
-/* ================= STATUS DOT ================= */
-
-.withdraw-status-dot {
-  width: 8px;
-  height: 8px;
-
-  flex: 0 0 8px;
-
-  border-radius: 50%;
-}
-
-.withdraw-status-dot.pending {
-  background: #60a5fa;
-  box-shadow: 0 0 8px rgba(96, 165, 250, 0.6);
-}
-
-.withdraw-status-dot.approved {
-  background: #22c55e;
-  box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
-}
-
-.withdraw-status-dot.rejected {
-  background: #ff304f;
-  box-shadow: 0 0 8px rgba(255, 48, 79, 0.6);
-}
-
-/* ================= DATE ================= */
-
-.withdraw-details-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-
-  margin-bottom: 5px;
-}
-
-.withdraw-date {
-  font-size: 11px;
-  font-weight: 500;
-
-  color: #a49a9d;
-
-  overflow-wrap: anywhere;
-}
-
-/* ================= USER INFO ================= */
-
-.withdraw-user-info {
-  font-size: 11px;
-  font-weight: 600;
-
-  color: #e1dadd;
-
-  margin-bottom: 4px;
-
-  overflow-wrap: anywhere;
-}
-
-/* ================= WITHDRAW ID ================= */
-
-.withdraw-id {
-  font-size: 10px;
-  font-weight: 500;
-
-  color: #888083;
-
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-
-.withdraw-id b {
-  color: #c9bfc2;
-  font-weight: 800;
-}
-
-/* ================= STATUS BADGE ================= */
-
-.withdraw-status-badge-large {
-  flex: 0 0 auto;
-
-  min-width: 78px;
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  padding: 7px 10px;
-
-  border-radius: 999px;
-
-  font-size: 10px;
-  font-weight: 950;
-  letter-spacing: 0.3px;
-
-  text-align: center;
-  white-space: nowrap;
-}
-
-.withdraw-status-badge-large.pending {
-  background: rgba(96, 165, 250, 0.10);
-  color: #75b5ff;
-  border: 1px solid rgba(96, 165, 250, 0.35);
-}
-
-.withdraw-status-badge-large.approved {
-  background: rgba(34, 197, 94, 0.10);
-  color: #4ade80;
-  border: 1px solid rgba(34, 197, 94, 0.35);
-}
-
-.withdraw-status-badge-large.rejected {
-  background: rgba(255, 48, 79, 0.10);
-  color: #ff637b;
-  border: 1px solid rgba(255, 48, 79, 0.35);
-}
-
-/* ================= EMPTY STATE ================= */
-
-.withdraw-empty-state {
-  position: relative;
-
-  width: 100%;
-  min-height: 220px;
-
-  flex: 1 1 auto;
-
-  display: flex;
-  flex-direction: column;
-
-  justify-content: center;
-  align-items: center;
-
-  padding: 30px 18px;
-
-  margin-bottom: 20px;
-
-  text-align: center;
-
-  border-radius: 15px;
-
-  background: linear-gradient(
-    145deg,
-    #191112,
-    #100e0e
-  );
-
-  border: 1px dashed rgba(255, 55, 75, 0.28);
-}
-
-.withdraw-empty-icon {
-  width: 58px;
-  height: 58px;
-
-  display: grid;
-  place-items: center;
-
-  margin-bottom: 12px;
-
-  border-radius: 16px;
-
-  background: rgba(255, 40, 65, 0.12);
-  border: 1px solid rgba(255, 40, 65, 0.25);
-
-  font-size: 28px;
-}
-
-.withdraw-empty-state h3 {
-  margin: 0 0 6px;
-
-  font-size: 16px;
-  font-weight: 900;
-
-  line-height: 1.4;
-
-  color: #ffffff;
-}
-
-.withdraw-empty-sub {
-  max-width: 260px;
-
-  color: #a49a9d;
-
-  font-size: 11px;
-  line-height: 1.5;
-
-  margin: 8px 0 14px;
-}
-
-/* ================= EMPTY ACTIONS ================= */
-
-.withdraw-empty-actions {
-  width: 100%;
-
+.withdraw-header-actions {
   display: flex;
   flex-wrap: wrap;
-
-  align-items: center;
-  justify-content: center;
-
-  gap: 9px;
-
-  margin-top: 5px;
+  gap: 8px;
 }
 
-.withdraw-add-money-btn,
-.withdraw-back-btn {
-  min-height: 40px;
-
-  padding: 10px 17px;
-
-  border-radius: 9px;
-
-  font-family: inherit;
-  font-size: 11px;
-  font-weight: 900;
-
-  cursor: pointer;
-
-  transition: all 0.2s ease;
-}
-
-.withdraw-add-money-btn {
-  background: linear-gradient(
-    135deg,
-    #e51d3d,
-    #a90020
-  );
-
-  color: #ffffff;
-
-  border: 1px solid rgba(255, 100, 120, 0.35);
-
-  box-shadow: 0 5px 15px rgba(210, 0, 35, 0.2);
-}
-
-.withdraw-back-btn {
-  background: #1b1516;
-
-  color: #ff657a;
-
-  border: 1px solid rgba(255, 48, 79, 0.3);
-}
-
-.withdraw-add-money-btn:hover,
-.withdraw-back-btn:hover {
-  filter: brightness(1.15);
-}
-
-.withdraw-add-money-btn:active,
-.withdraw-back-btn:active {
-  transform: scale(0.97);
-}
-
-/* ================= LOADING ================= */
-
-.withdraw-loading-container {
-  position: relative;
-
-  width: 100%;
-  min-height: 220px;
-
-  flex: 1 1 auto;
-
-  display: flex;
-  flex-direction: column;
-
-  justify-content: center;
-  align-items: center;
-
-  padding: 35px 20px;
-
-  text-align: center;
-
-  border-radius: 14px;
-
-  background: linear-gradient(
-    145deg,
-    #191112,
-    #100e0e
-  );
-
-  border: 1px solid rgba(255, 45, 70, 0.16);
-
-  color: #bcb3b5;
-}
-
-.withdraw-loading-container p {
-  margin: 0;
-
-  font-size: 12px;
-  font-weight: 700;
-
-  color: #c0b3b6;
-}
-
-/* ================= SPINNER ================= */
-
-.withdraw-spinner-large {
-  width: 39px;
-  height: 39px;
-
-  border: 3px solid rgba(255, 48, 79, 0.15);
-  border-top: 3px solid #ff304f;
-
-  border-radius: 50%;
-
-  animation: withdrawSpin 0.8s linear infinite;
-
-  margin-bottom: 15px;
-
-  box-shadow: 0 0 12px rgba(255, 48, 79, 0.12);
+.ca-spin-icon {
+  animation: withdrawSpin 0.85s linear infinite;
 }
 
 @keyframes withdrawSpin {
@@ -682,189 +18,298 @@ body {
   }
 }
 
-/* ================= RETRY BUTTON ================= */
+/* Single-line responsive filter bar on mobile & desktop */
+.withdraw-filter-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
 
-.withdraw-refresh-btn {
+.withdraw-filter-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.withdraw-filter-tab {
+  flex: 0 0 auto;
   min-height: 40px;
-
-  margin-top: 12px;
-
-  padding: 10px 20px;
-
-  border: 1px solid rgba(255, 100, 120, 0.35);
-  border-radius: 9px;
-
-  background: linear-gradient(
-    135deg,
-    #e51d3d,
-    #a90020
-  );
-
-  color: #ffffff;
-
-  font-family: inherit;
-  font-size: 11px;
-  font-weight: 950;
-
+  padding: 8px 15px;
+  border-radius: 10px;
+  border: 1px solid var(--ca-border);
+  background: var(--ca-surface);
+  color: var(--ca-muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
-
-  box-shadow: 0 5px 15px rgba(210, 0, 35, 0.2);
-
-  transition: all 0.2s ease;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease, transform 0.16s ease;
 }
 
-.withdraw-refresh-btn:hover {
-  filter: brightness(1.15);
+.withdraw-filter-tab:hover {
+  color: #ffffff;
+  border-color: rgba(243, 38, 54, 0.35);
 }
 
-.withdraw-refresh-btn:active {
-  transform: scale(0.97);
+.withdraw-filter-tab.active {
+  border-color: var(--ca-crimson);
+  background: linear-gradient(135deg, rgba(243, 38, 54, 0.22), rgba(139, 16, 27, 0.18));
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(243, 38, 54, 0.18);
 }
 
-/* ================= LAPTOP / DESKTOP ================= */
-
-@media (min-width: 481px) {
-  .withdraw-history-page {
-    top: 0;
-    bottom: 0;
-
-    left: 50%;
-    right: auto;
-
-    width: 100%;
-    max-width: 480px;
-
-    height: auto;
-
-    transform: translateX(-50%);
-
-    padding: 82px 12px 120px;
-
-    border-left: 1px solid rgba(255, 45, 70, 0.08);
-    border-right: 1px solid rgba(255, 45, 70, 0.08);
-
-    box-shadow: 0 0 40px rgba(0, 0, 0, 0.65);
-  }
-
-  .withdraw-history-header {
-    padding: 13px 14px;
-  }
-
-  .withdraw-history-list {
-    padding-bottom: 30px;
-  }
+.withdraw-history-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 14px;
 }
 
-/* ================= MOBILE ================= */
+.withdraw-hist-skeleton {
+  height: 164px;
+  border-radius: 16px;
+}
 
-@media (max-width: 480px) {
-  .withdraw-history-page {
-    top: 72px;
-    bottom: 110px;
+/* Premium Ledger Card */
+.withdraw-history-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 16px;
+  background: linear-gradient(155deg, #18181c 0%, #111114 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
 
-    left: 0;
-    right: 0;
+.withdraw-history-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 3px;
+  background: rgba(255, 255, 255, 0.18);
+}
 
-    padding: 10px 7px 0;
+.withdraw-history-card.status-approved::before {
+  background: linear-gradient(180deg, #22c55e, #15803d);
+}
 
-    transform: none;
-  }
+.withdraw-history-card.status-pending::before {
+  background: linear-gradient(180deg, #f59e0b, #b45309);
+}
 
-  .withdraw-history-header {
-    padding: 12px;
-    margin-bottom: 9px;
-  }
+.withdraw-history-card.status-rejected::before {
+  background: linear-gradient(180deg, #f32636, #8b101b);
+}
 
-  .withdraw-header-title h1 {
-    font-size: 19px;
-  }
+.withdraw-history-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.42);
+}
 
+.withdraw-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.withdraw-card-title-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.withdraw-type-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  color: #ffffff;
+}
+
+.withdraw-type-icon.approved {
+  background: rgba(34, 197, 94, 0.12);
+  border-color: rgba(34, 197, 94, 0.28);
+  color: #4ade80;
+}
+
+.withdraw-type-icon.pending {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.28);
+  color: #fbbf24;
+}
+
+.withdraw-type-icon.rejected {
+  background: rgba(243, 38, 54, 0.12);
+  border-color: rgba(243, 38, 54, 0.3);
+  color: #ff6b78;
+}
+
+.withdraw-type-kicker {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--ca-muted);
+  margin-bottom: 2px;
+}
+
+.withdraw-amount {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.1;
+}
+
+.withdraw-status-badge-large {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.withdraw-status-badge-large.approved {
+  background: rgba(34, 197, 94, 0.13);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.32);
+}
+
+.withdraw-status-badge-large.pending {
+  background: rgba(245, 158, 11, 0.13);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.32);
+}
+
+.withdraw-status-badge-large.rejected {
+  background: rgba(243, 38, 54, 0.14);
+  color: #ff6b78;
+  border: 1px solid rgba(243, 38, 54, 0.36);
+}
+
+.withdraw-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: rgba(9, 9, 11, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.withdraw-detail-cell {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.withdraw-detail-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.69rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ca-muted);
+}
+
+.withdraw-detail-value {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #f4f4f5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.withdraw-id-copy-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.withdraw-copy-btn {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ca-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.withdraw-copy-btn:hover {
+  color: #ffffff;
+  border-color: var(--ca-crimson);
+  background: rgba(243, 38, 54, 0.14);
+}
+
+@media (max-width: 640px) {
   .withdraw-filter-tabs {
     gap: 6px;
-    margin-bottom: 9px;
-    padding: 5px;
+    margin-bottom: 16px;
   }
 
   .withdraw-filter-tab {
-    min-width: 74px;
-    height: 35px;
-    padding: 7px 10px;
-    font-size: 10px;
+    flex: 1 0 auto;
+    min-height: 35px;
+    padding: 6px 10px;
+    font-size: 0.74rem;
+    text-align: center;
+    border-radius: 8px;
   }
 
   .withdraw-history-list {
-    padding-bottom: 25px;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .withdraw-history-card {
+    padding: 15px 15px 15px 17px;
+  }
+
+  .withdraw-amount {
+    font-size: 1.32rem;
+  }
+
+  .withdraw-detail-grid {
+    grid-template-columns: 1fr;
     gap: 9px;
-  }
-
-  .withdraw-history-card {
     padding: 11px 12px;
-    border-radius: 12px;
-  }
-
-  .withdraw-amount {
-    font-size: 17px;
-  }
-
-  .withdraw-status-badge-large {
-    min-width: 72px;
-    padding: 6px 8px;
-    font-size: 9px;
-  }
-
-  .withdraw-empty-state {
-    padding: 25px 14px;
   }
 }
-
-/* ================= SMALL MOBILE ================= */
-
-@media (max-width: 360px) {
-  .withdraw-history-page {
-    padding-left: 6px;
-    padding-right: 6px;
-  }
-
-  .withdraw-history-header {
-    padding: 10px;
-  }
-
-  .withdraw-header-title h1 {
-    font-size: 17px;
-  }
-
-  .withdraw-history-card {
-    gap: 6px;
-    padding: 10px;
-  }
-
-  .withdraw-amount {
-    font-size: 16px;
-  }
-
-  .withdraw-status-badge-large {
-    min-width: 65px;
-    padding: 6px;
-    font-size: 8px;
-  }
-
-  .withdraw-filter-tab {
-    min-width: 68px;
-    font-size: 9px;
-  }
-
-  .withdraw-date {
-    font-size: 10px;
-  }
-}
-
-/* ================= ACCESSIBILITY ================= */
 
 @media (prefers-reduced-motion: reduce) {
-  .withdraw-history-page *,
-  .withdraw-history-page *::before,
-  .withdraw-history-page *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+  .ca-spin-icon {
+    animation: none;
   }
 }

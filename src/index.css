@@ -1,24 +1,21 @@
-/* Home page me sirf tournament cards scroll */
-.section.tournament-section {
-  margin-top: 10px;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
+/* Global base utilities for CRIMSON ARENA */
+@import "./styles/appTheme.css";
+
+/* Custom sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
 }
 
-/* Tournament cards wala scroll container */
-.tour-scroll-container {
-  flex: 1;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  padding: 6px 0 16px;
+::-webkit-scrollbar-track {
+  background: #090909;
 }
 
-/* Optional: scrollbar hide */
-.tour-scroll-container::-webkit-scrollbar {
-  width: 0;
+::-webkit-scrollbar-thumb {
+  background: #27272c;
+  border-radius: 4px;
 }
-.tour-scroll-container {
-  scrollbar-width: none;
+
+::-webkit-scrollbar-thumb:hover {
+  background: #f32636;
 }

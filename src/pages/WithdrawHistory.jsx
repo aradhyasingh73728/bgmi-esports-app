@@ -1,35 +1,39 @@
-import React, {
-  useEffect,
-  useState,
-  useCallback,
-} from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
+import {
+  History,
+  ArrowDownCircle,
+  ArrowUpRight,
+  RefreshCw,
+  CheckCircle2,
+  Clock,
+  XCircle,
+  AlertTriangle,
+  Copy,
+  Check,
+  User,
+  CalendarClock,
+  Hash,
+  Landmark,
+} from "lucide-react";
+import { useToast } from "../context/ToastContext";
+import {
+  getStoredSession,
+  getAuthHeaders,
+  clearStoredSession,
+} from "../utils/security";
 import "./WithdrawHistory.css";
-
-/* ============================================================
-   API
-============================================================ */
 
 const WITHDRAW_API =
   window.location.hostname === "localhost"
     ? "http://localhost:5003"
     : "https://withdraw-server-3.onrender.com";
 
-/* ============================================================
-   FORMAT INDIAN TIME
-============================================================ */
-
 const formatIndianTime = (utcDate) => {
-  if (!utcDate) {
-    return "—";
-  }
-
+  if (!utcDate) return "—";
   const date = new Date(utcDate);
-
-  if (Number.isNaN(date.getTime())) {
-    return "—";
-  }
-
+  if (Number.isNaN(date.getTime())) return "—";
   return date.toLocaleString("en-IN", {
     timeZone: "Asia/Kolkata",
     day: "2-digit",
@@ -41,544 +45,321 @@ const formatIndianTime = (utcDate) => {
   });
 };
 
-/* ============================================================
-   COMPONENT
-============================================================ */
-
 const WithdrawHistory = () => {
   const [withdraws, setWithdraws] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("all");
   const [error, setError] = useState("");
-
+  const [copiedId, setCopiedId] = useState("");
   const navigate = useNavigate();
+  const toast = useToast();
 
-  /* ==========================================================
-     LOAD USER WITHDRAW HISTORY
-  ========================================================== */
-
-  const loadWithdraws = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError("");
-
-      /* ======================================================
-         GET LOGGED-IN USER
-      ====================================================== */
-
-      const storedUser =
-        localStorage.getItem("bgmi_user");
-
-      if (!storedUser) {
-        navigate("/login");
-        return;
-      }
-
-      let user;
-
+  const loadWithdraws = useCallback(
+    async (silent = false) => {
       try {
-        user = JSON.parse(storedUser);
-      } catch (parseError) {
-        console.error(
-          "❌ USER DATA PARSE ERROR:",
-          parseError
-        );
+        if (!silent) setLoading(true);
+        if (!silent) setError("");
 
-        localStorage.removeItem("bgmi_user");
-        navigate("/login");
-        return;
-      }
+        const session = getStoredSession();
+        const profileId = String(session?.profile_id || "").trim();
 
-      /* ======================================================
-         PROFILE ID
-      ====================================================== */
-
-      const profileId =
-        String(
-          user?.profile_id || ""
-        ).trim();
-
-      if (!profileId) {
-        navigate("/login");
-        return;
-      }
-
-      console.log(
-        "📋 Loading withdraw history:",
-        profileId
-      );
-
-      /* ======================================================
-         USER HISTORY API
-      ====================================================== */
-
-      const res = await fetch(
-        `${WITHDRAW_API}/api/withdraw-history?profileId=${encodeURIComponent(
-          profileId
-        )}`,
-        {
-          method: "GET",
-          cache: "no-store",
+        if (!session || !profileId) {
+          clearStoredSession();
+          navigate("/login", { replace: true });
+          return;
         }
-      );
 
-      let data = {};
-
-      try {
-        data = await res.json();
-      } catch {
-        data = {};
-      }
-
-      /* ======================================================
-         API ERROR
-      ====================================================== */
-
-      if (!res.ok) {
-        throw new Error(
-          data?.error ||
-            data?.message ||
-            `HTTP ${res.status}`
+        const res = await fetch(
+          `${WITHDRAW_API}/api/withdraw-history?profileId=${encodeURIComponent(
+            profileId
+          )}`,
+          {
+            method: "GET",
+            headers: getAuthHeaders({ Accept: "application/json" }),
+            cache: "no-store",
+          }
         );
-      }
 
-      /* ======================================================
-         GET WITHDRAWS
-      ====================================================== */
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data?.error || data?.message || `HTTP ${res.status}`);
+        }
 
-      const myWithdraws =
-        Array.isArray(
-          data?.withdraws
-        )
+        const myWithdraws = Array.isArray(data?.withdraws)
           ? [...data.withdraws]
           : [];
+        myWithdraws.sort(
+          (a, b) =>
+            new Date(b?.created_at || 0) - new Date(a?.created_at || 0)
+        );
 
-      /* ======================================================
-         NEWEST FIRST
-      ====================================================== */
-
-      myWithdraws.sort(
-        (a, b) =>
-          new Date(
-            b?.created_at || 0
-          ) -
-          new Date(
-            a?.created_at || 0
-          )
-      );
-
-      setWithdraws(
-        myWithdraws
-      );
-
-      console.log(
-        "✅ Withdraw history loaded:",
-        myWithdraws.length
-      );
-    } catch (err) {
-      console.error(
-        "❌ Withdraw history error:",
-        err
-      );
-
-      setWithdraws([]);
-
-      setError(
-        "Failed to load withdraw history. Check if 5003 server running."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [navigate]);
-
-  /* ==========================================================
-     INITIAL LOAD
-  ========================================================== */
+        setWithdraws(myWithdraws);
+        setError("");
+      } catch (err) {
+        if (!silent) {
+          setWithdraws([]);
+          setError(err.message || "Failed to load withdraw history.");
+        }
+      } finally {
+        if (!silent) setLoading(false);
+      }
+    },
+    [navigate]
+  );
 
   useEffect(() => {
-    loadWithdraws();
+    loadWithdraws(false);
+
+    const interval = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        loadWithdraws(true);
+      }
+    }, 15000);
+
+    const onFocusOrOnline = () => {
+      if (document.visibilityState === "visible") {
+        loadWithdraws(true);
+      }
+    };
+
+    document.addEventListener("visibilitychange", onFocusOrOnline);
+    window.addEventListener("online", onFocusOrOnline);
+
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", onFocusOrOnline);
+      window.removeEventListener("online", onFocusOrOnline);
+    };
   }, [loadWithdraws]);
 
-  /* ==========================================================
-     FILTER
-  ========================================================== */
-
-  const filteredWithdraws =
-    withdraws.filter(
-      (w) => {
-        if (filter === "all") {
-          return true;
-        }
-
-        return (
-          w?.status === filter
-        );
-      }
-    );
-
-  /* ==========================================================
-     STATUS COUNT
-  ========================================================== */
-
-  const getStatusCount = (
-    status
-  ) => {
-    return withdraws.filter(
-      (w) =>
-        w?.status === status
-    ).length;
+  const handleCopy = async (id, label = "Withdraw ID") => {
+    if (!id) return;
+    try {
+      await navigator.clipboard.writeText(String(id));
+      setCopiedId(String(id));
+      toast.success(`${label} copied`);
+      window.setTimeout(() => setCopiedId(""), 1800);
+    } catch {
+      toast.info(`${label}: ${id}`);
+    }
   };
 
-  /* ==========================================================
-     REFRESH
-  ========================================================== */
+  const normalizeStatus = (status) =>
+    String(status || "pending").trim().toLowerCase();
 
-  const refreshHistory = () => {
-    loadWithdraws();
-  };
+  const filteredWithdraws = withdraws.filter((w) =>
+    filter === "all" ? true : normalizeStatus(w?.status) === filter
+  );
 
-  /* ==========================================================
-     LOADING
-  ========================================================== */
-
-  if (loading) {
-    return (
-      <div className="withdraw-history-page">
-        <div className="withdraw-loading-container">
-          <div className="withdraw-spinner-large"></div>
-
-          <p>
-            🔄 Loading withdraw history...
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  /* ==========================================================
-     ERROR
-  ========================================================== */
-
-  if (error) {
-    return (
-      <div className="withdraw-history-page">
-        <div className="withdraw-empty-state">
-          <div className="withdraw-empty-icon">
-            ⚠️
-          </div>
-
-          <h3>
-            {error}
-          </h3>
-
-          <button
-            onClick={
-              refreshHistory
-            }
-            className="withdraw-refresh-btn"
-          >
-            🔄 Retry Load
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  /* ==========================================================
-     UI
-  ========================================================== */
+  const getStatusCount = (status) =>
+    withdraws.filter((w) => normalizeStatus(w?.status) === status).length;
 
   return (
-    <div className="withdraw-history-page">
-
-      {/* ======================================================
-          HEADER
-      ====================================================== */}
-
-      <div className="withdraw-history-header">
-
-        <div className="withdraw-header-title">
-
-          <h1>
-            Withdraw History
-          </h1>
-
-          <div className="withdraw-total-count">
-            Total: {withdraws.length} requests
-          </div>
-
-        </div>
-
-      </div>
-
-      {/* ======================================================
-          FILTER TABS
-      ====================================================== */}
-
-      <div className="withdraw-filter-tabs">
-
-        {/* ALL */}
-
-        <button
-          className={`withdraw-filter-tab ${
-            filter === "all"
-              ? "active"
-              : ""
-          }`}
-          onClick={() =>
-            setFilter("all")
-          }
-        >
-          All ({withdraws.length})
-        </button>
-
-        {/* PENDING */}
-
-        <button
-          className={`withdraw-filter-tab ${
-            filter === "pending"
-              ? "active"
-              : ""
-          }`}
-          onClick={() =>
-            setFilter("pending")
-          }
-        >
-          Pending (
-          {getStatusCount(
-            "pending"
-          )}
-          )
-        </button>
-
-        {/* APPROVED */}
-
-        <button
-          className={`withdraw-filter-tab ${
-            filter === "approved"
-              ? "active"
-              : ""
-          }`}
-          onClick={() =>
-            setFilter("approved")
-          }
-        >
-          Approved (
-          {getStatusCount(
-            "approved"
-          )}
-          )
-        </button>
-
-        {/* REJECTED */}
-
-        <button
-          className={`withdraw-filter-tab ${
-            filter === "rejected"
-              ? "active"
-              : ""
-          }`}
-          onClick={() =>
-            setFilter("rejected")
-          }
-        >
-          Rejected (
-          {getStatusCount(
-            "rejected"
-          )}
-          )
-        </button>
-
-      </div>
-
-      {/* ======================================================
-          EMPTY STATE / LIST
-      ====================================================== */}
-
-      {filteredWithdraws.length ===
-      0 ? (
-
-        /* ====================================================
-           NO WITHDRAW
-        ==================================================== */
-
-        <div className="withdraw-empty-state">
-
-          <div className="withdraw-empty-icon">
-            💸
-          </div>
-
-          <h3>
-            No{" "}
-            {filter === "all"
-              ? "withdraw"
-              : filter}{" "}
-            requests
-          </h3>
-
-          <p className="withdraw-empty-sub">
-            {filter === "all"
-              ? "Submit your first withdraw request!"
-              : `No ${filter} withdraws yet`}
+    <div className="ca-page-shell withdraw-history-page">
+      <header className="ca-page-header">
+        <div>
+          <span className="ca-page-eyebrow">
+            <History size={14} /> PAYOUT LEDGER
+          </span>
+          <h1 className="ca-page-title">Withdraw History</h1>
+          <p className="ca-page-subtitle">
+            Review payout requests, bank processing statuses, and request IDs.
           </p>
-
-          <div className="withdraw-empty-actions">
-
-            <button
-              onClick={() =>
-                navigate(
-                  "/withdraw"
-                )
-              }
-              className="withdraw-add-money-btn"
-            >
-              ➕ New Withdraw
-            </button>
-
-            <button
-              onClick={() =>
-                navigate(
-                  "/wallet"
-                )
-              }
-              className="withdraw-back-btn"
-            >
-              💰 Wallet
-            </button>
-
-          </div>
-
         </div>
 
-      ) : (
+        <div className="withdraw-header-actions">
+          <button
+            type="button"
+            className="ca-btn-secondary"
+            onClick={() => loadWithdraws(false)}
+            disabled={loading}
+          >
+            <RefreshCw size={15} className={loading ? "ca-spin-icon" : ""} />
+            <span>{loading ? "Syncing" : "Refresh"}</span>
+          </button>
+          <button
+            type="button"
+            className="ca-btn-primary"
+            onClick={() => navigate("/withdraw")}
+          >
+            <ArrowDownCircle size={15} />
+            <span>New Withdraw</span>
+          </button>
+        </div>
+      </header>
 
-        /* ====================================================
-           WITHDRAW LIST
-        ==================================================== */
+      <div className="withdraw-filter-tabs" role="tablist" aria-label="Filter withdrawals by status">
+        {[
+          { key: "all", label: `All (${withdraws.length})` },
+          { key: "pending", label: `Pending (${getStatusCount("pending")})` },
+          { key: "approved", label: `Approved (${getStatusCount("approved")})` },
+          { key: "rejected", label: `Rejected (${getStatusCount("rejected")})` },
+        ].map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            role="tab"
+            aria-selected={filter === tab.key}
+            className={`withdraw-filter-tab ${filter === tab.key ? "active" : ""}`}
+            onClick={() => setFilter(tab.key)}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
 
+      {loading ? (
         <div className="withdraw-history-list">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="ca-skeleton withdraw-hist-skeleton" />
+          ))}
+        </div>
+      ) : error ? (
+        <div className="ca-error-state">
+          <div className="ca-empty-icon">
+            <AlertTriangle size={24} />
+          </div>
+          <h3>Unable to Load Withdrawals</h3>
+          <p>{error}</p>
+          <button type="button" className="ca-btn-primary" onClick={() => loadWithdraws(false)}>
+            Retry
+          </button>
+        </div>
+      ) : filteredWithdraws.length === 0 ? (
+        <div className="ca-empty-state">
+          <div className="ca-empty-icon">
+            <History size={24} />
+          </div>
+          <h3>No {filter === "all" ? "" : filter} Withdraw Requests</h3>
+          <p>Submit a withdrawal request once your wallet balance reaches ₹100.</p>
+          <button
+            type="button"
+            className="ca-btn-primary"
+            onClick={() => navigate("/withdraw")}
+          >
+            <ArrowDownCircle size={15} />
+            <span>Request Withdraw</span>
+          </button>
+        </div>
+      ) : (
+        <div className="withdraw-history-list">
+          {filteredWithdraws.map((w, index) => {
+            const amount = Number(w?.withdraw_amount ?? w?.amount ?? 0);
+            const rawStatus = String(w?.status || "pending").toLowerCase();
+            const status = ["approved", "pending", "rejected"].includes(rawStatus)
+              ? rawStatus
+              : "pending";
+            const withdrawId = w?.withdraw_id || w?.id || "";
+            const displayName = w?.profile_name || w?.user_name || "Player";
+            const destination =
+              w?.upi_id ||
+              (w?.bank_name
+                ? `${w.bank_name}${
+                    w.account_number
+                      ? ` ••${String(w.account_number).slice(-4)}`
+                      : ""
+                  }`
+                : "");
 
-          {filteredWithdraws.map(
-            (w, index) => {
-
-              const amount = Number(
-                w?.withdraw_amount ??
-                  w?.amount ??
-                  0
-              );
-
-              const status =
-                w?.status ||
-                "pending";
-
-              const withdrawId =
-                w?.withdraw_id ||
-                w?.id ||
-                "";
-
-              const displayName =
-                w?.profile_name ||
-                w?.user_name ||
-                "You";
-
-              return (
-                <div
-                  key={
-                    w?.id ||
-                    w?.withdraw_id ||
-                    index
-                  }
-                  className="withdraw-history-card"
-                >
-
-                  {/* ======================================
-                      LEFT CONTENT
-                  ====================================== */}
-
-                  <div className="withdraw-card-left">
-
-                    {/* AMOUNT */}
-
-                    <div className="withdraw-amount-row">
-
-                      <span className="withdraw-amount">
-                        ₹
-                        {amount.toLocaleString(
-                          "en-IN"
-                        )}
-                      </span>
-
-                      <span
-                        className={`withdraw-status-dot ${status}`}
-                      ></span>
-
+            return (
+              <motion.article
+                key={w?.id || w?.withdraw_id || index}
+                className={`withdraw-history-card status-${status}`}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.22, delay: Math.min(index * 0.04, 0.2) }}
+              >
+                <div className="withdraw-card-top">
+                  <div className="withdraw-card-title-group">
+                    <div className={`withdraw-type-icon ${status}`}>
+                      <ArrowUpRight size={19} />
                     </div>
-
-                    {/* DATE */}
-
-                    <div className="withdraw-details-row">
-
-                      <span className="withdraw-date">
-                        {formatIndianTime(
-                          w?.created_at ||
-                            w?.date
-                        )}
-                      </span>
-
+                    <div>
+                      <span className="withdraw-type-kicker">WALLET WITHDRAWAL</span>
+                      <div className="withdraw-amount ca-mono">
+                        -₹{amount.toLocaleString("en-IN")}
+                      </div>
                     </div>
-
-                    {/* USER */}
-
-                    <div className="withdraw-user-info">
-                      👤 {displayName}
-                    </div>
-
-                    {/* WITHDRAW ID */}
-
-                    <div className="withdraw-id">
-                      🆔 ID:{" "}
-                      <b>
-                        {String(
-                          withdrawId
-                        ).slice(0, 8)}
-                      </b>
-                    </div>
-
                   </div>
 
-                  {/* ======================================
-                      STATUS
-                  ====================================== */}
-
-                  <div
-                    className={`withdraw-status-badge-large ${status}`}
-                  >
-                    {status ===
-                    "approved"
-                      ? "✅ Approved"
-                      : status ===
-                        "pending"
-                      ? "⏳ Pending"
-                      : status ===
-                        "rejected"
-                      ? "❌ Rejected"
-                      : "⏳ Processing"}
+                  <div className={`withdraw-status-badge-large ${status}`}>
+                    {status === "approved" ? (
+                      <>
+                        <CheckCircle2 size={14} />
+                        <span>Approved</span>
+                      </>
+                    ) : status === "rejected" ? (
+                      <>
+                        <XCircle size={14} />
+                        <span>Rejected</span>
+                      </>
+                    ) : (
+                      <>
+                        <Clock size={14} />
+                        <span>Pending</span>
+                      </>
+                    )}
                   </div>
-
                 </div>
-              );
-            }
-          )}
 
-          <div
-            style={{
-              height: "80px",
-            }}
-          ></div>
+                <div className="withdraw-detail-grid">
+                  <div className="withdraw-detail-cell">
+                    <span className="withdraw-detail-label">
+                      <User size={12} /> Player
+                    </span>
+                    <strong className="withdraw-detail-value">{displayName}</strong>
+                  </div>
 
+                  <div className="withdraw-detail-cell">
+                    <span className="withdraw-detail-label">
+                      <CalendarClock size={12} /> Requested (IST)
+                    </span>
+                    <strong className="withdraw-detail-value">
+                      {formatIndianTime(w?.created_at || w?.date)}
+                    </strong>
+                  </div>
+
+                  <div className="withdraw-detail-cell">
+                    <span className="withdraw-detail-label">
+                      <Hash size={12} /> Request ID
+                    </span>
+                    <div className="withdraw-id-copy-row">
+                      <strong className="withdraw-detail-value ca-mono">
+                        {withdrawId ? String(withdrawId).slice(0, 16) : "—"}
+                      </strong>
+                      {withdrawId && (
+                        <button
+                          type="button"
+                          className="withdraw-copy-btn"
+                          onClick={() => handleCopy(withdrawId, "Withdraw ID")}
+                          aria-label="Copy Withdraw Request ID"
+                        >
+                          {copiedId === String(withdrawId) ? (
+                            <Check size={13} />
+                          ) : (
+                            <Copy size={13} />
+                          )}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {destination && (
+                    <div className="withdraw-detail-cell">
+                      <span className="withdraw-detail-label">
+                        <Landmark size={12} /> Destination
+                      </span>
+                      <strong className="withdraw-detail-value ca-mono">
+                        {destination}
+                      </strong>
+                    </div>
+                  )}
+                </div>
+              </motion.article>
+            );
+          })}
         </div>
       )}
-
     </div>
   );
 };

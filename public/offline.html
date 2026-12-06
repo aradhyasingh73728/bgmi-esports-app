@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#090909" />
+    <title>Offline — CRIMSON ARENA</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: #090909;
+        color: #ffffff;
+        font-family: system-ui, -apple-system, sans-serif;
+      }
+      .card {
+        max-width: 420px;
+        width: 100%;
+        padding: 28px;
+        border-radius: 14px;
+        background: #171719;
+        border: 1px solid rgba(243, 38, 54, 0.4);
+        text-align: center;
+      }
+      h1 {
+        margin: 0 0 10px;
+        font-size: 1.5rem;
+        letter-spacing: 0.04em;
+        color: #f32636;
+      }
+      p {
+        margin: 0 0 20px;
+        color: #a5a5a5;
+        font-size: 0.95rem;
+        line-height: 1.5;
+      }
+      button {
+        padding: 12px 22px;
+        border: none;
+        border-radius: 8px;
+        background: #f32636;
+        color: #ffffff;
+        font-weight: 700;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <h1>CONNECTION LOST</h1>
+      <p>
+        CRIMSON ARENA requires an active network connection for live tournament lobbies,
+        room credentials, and wallet sync.
+      </p>
+      <button type="button" onclick="window.location.reload()">RETRY CONNECTION</button>
+    </main>
+  </body>
+</html>

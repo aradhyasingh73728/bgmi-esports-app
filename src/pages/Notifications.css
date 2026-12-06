@@ -1,0 +1,175 @@
+.notif-page {
+  width: 100%;
+}
+
+.notif-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.notif-filter-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.notif-filter-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.notif-tab-btn {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 8px 15px;
+  border-radius: 9px;
+  border: 1px solid var(--ca-border);
+  background: var(--ca-surface);
+  color: var(--ca-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+}
+
+.notif-tab-btn.active {
+  border-color: var(--ca-crimson);
+  background: rgba(243, 38, 54, 0.14);
+  color: #ffffff;
+}
+
+.notif-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.notif-skeleton {
+  height: 92px;
+}
+
+.notif-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--ca-surface);
+  border: 1px solid var(--ca-border);
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.notif-card.is-unread {
+  border-color: rgba(243, 38, 54, 0.42);
+  background: linear-gradient(135deg, rgba(243, 38, 54, 0.08), var(--ca-surface));
+}
+
+.notif-icon-wrap {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.06);
+  color: #e4e4e7;
+}
+
+.notif-icon-wrap.type-room {
+  background: rgba(243, 38, 54, 0.16);
+  color: #ff6b78;
+}
+
+.notif-icon-wrap.type-wallet {
+  background: rgba(34, 197, 94, 0.14);
+  color: #4ade80;
+}
+
+.notif-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.notif-top-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.notif-top-line h3 {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.notif-time {
+  font-size: 0.75rem;
+  color: var(--ca-muted);
+}
+
+.notif-msg {
+  margin: 5px 0 0;
+  font-size: 0.88rem;
+  color: #d4d4d8;
+  line-height: 1.5;
+}
+
+.notif-room-creds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.notif-cred-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(9, 9, 9, 0.72);
+  border: 1px solid rgba(243, 38, 54, 0.32);
+  font-size: 0.8rem;
+}
+
+.notif-cred-chip span {
+  color: var(--ca-muted);
+}
+
+.notif-cred-chip strong {
+  color: #ffffff;
+}
+
+.notif-cred-chip button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.notif-unread-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ca-crimson);
+  flex-shrink: 0;
+  margin-top: 6px;
+}

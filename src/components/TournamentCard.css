@@ -1,575 +1,301 @@
-
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap');
-
-/* ==========================================
-   BGMI TOURNAMENT CARD
-   ORIGINAL PNG + LAYOUT PRESERVED
-========================================== */
-
 .tour-card {
   position: relative;
-  max-width: 460px;
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  padding: 12px 14px;
-
-  background:
-    radial-gradient(circle at 0% 0%, rgba(239, 68, 68, 0.12), transparent 55%),
-    radial-gradient(circle at 100% 100%, rgba(127, 29, 29, 0.16), transparent 52%),
-    #020617;
-
+  background: #171719;
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 14px;
-  border: 1px solid rgba(30, 64, 175, 0.7);
-
-  box-shadow:
-    0 0 0 1px rgba(15, 23, 42, 0.9),
-    0 14px 32px rgba(15, 23, 42, 0.95);
-
-  font-size: 13px;
-  color: #e5e7eb;
-  font-family: 'Rajdhani', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-
-  transition:
-    transform 0.18s ease-out,
-    box-shadow 0.18s ease-out,
-    border-color 0.18s ease-out,
-    filter 0.18s ease-out;
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
-
-/* ORIGINAL PNG BACKGROUND — UNCHANGED */
-
-.tour-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-
-  background-image:
-    linear-gradient(
-      to bottom,
-      rgba(0, 0, 0, 0.10),
-      rgba(0, 0, 0, 0.25) 50%,
-      rgba(0, 0, 0, 0.65) 100%
-    ),
-    var(--map-bg);
-
-  background-size: 100% 100%;
-  background-position: center;
-  background-repeat: no-repeat;
-  border-radius: 14px;
-
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* HOVER */
 
 .tour-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(248, 55, 65, 0.85);
-
-  box-shadow:
-    0 0 0 1px rgba(15, 23, 42, 1),
-    0 18px 38px rgba(15, 23, 42, 0.95);
-
-  filter: saturate(1.04);
+  border-color: rgba(243, 38, 54, 0.55);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55);
 }
-
-/* TDM */
 
 .tdm-card {
-  background:
-    radial-gradient(circle at 0% 0%, rgba(239, 68, 68, 0.18), transparent 55%),
-    radial-gradient(circle at 100% 100%, rgba(127, 29, 29, 0.22), transparent 52%),
-    #020617;
-
-  border-color: rgba(248, 55, 65, 0.85);
-
-  box-shadow:
-    0 0 0 1px rgba(70, 12, 22, 0.9),
-    0 20px 60px rgba(15, 23, 42, 1);
+  border-color: rgba(243, 38, 54, 0.28);
 }
 
-/* CONTENT ABOVE IMAGE */
+/* Map Visual Header */
+.tour-banner {
+  position: relative;
+  min-height: 128px;
+  padding: 14px 16px;
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
 
-.tour-header,
-.tour-title,
-.tour-meta,
-.tour-footer {
+.tour-banner-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(9, 9, 9, 0.55) 0%,
+    rgba(9, 9, 9, 0.72) 55%,
+    rgba(23, 23, 25, 0.98) 100%
+  );
+  pointer-events: none;
+}
+
+.tour-banner-top,
+.tour-banner-bottom {
   position: relative;
   z-index: 1;
 }
 
-/* HEADER */
-
-.tour-header {
+.tour-banner-top {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: 6px;
+  justify-content: space-between;
   gap: 8px;
 }
 
-.tour-game {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-size: 10px;
+.tour-mode-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f32636;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+.tour-id-code {
+  font-size: 0.72rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-
-  background: radial-gradient(circle at 0 0, #0f172a 0%, #020617 70%);
-  border: 1px solid rgba(248, 55, 65, 0.85);
-  color: #ffe4e6;
-
-  box-shadow: 0 0 10px rgba(248, 55, 65, 0.25);
-  font-family: 'Orbitron', sans-serif;
+  color: #d4d4d8;
+  background: rgba(9, 9, 9, 0.75);
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-.tour-tag {
-  font-size: 10px;
-  padding: 3px 8px;
-  border-radius: 999px;
-  border: 1px solid rgba(148, 163, 184, 0.7);
-  background: rgba(15, 23, 42, 0.98);
-  color: #cbd5f5;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  font-family: 'Orbitron', sans-serif;
+.tour-banner-bottom {
+  margin-top: 18px;
 }
-
-/* WARRIORS BADGE */
-
-.tour-tag.warriors {
-  font-size: 9px !important;
-  padding: 4px 10px !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.16em;
-
-  text-shadow:
-    0 0 8px rgba(254, 215, 0, 0.8),
-    0 0 16px rgba(254, 215, 0, 0.4);
-
-  background: linear-gradient(
-    135deg,
-    #fed7aa 0%,
-    #fbbf24 30%,
-    #f59e0b 70%,
-    #d97706 100%
-  );
-
-  border: 1px solid transparent;
-  border-image: linear-gradient(45deg, #fbbf24, #ef4444, #fbbf24) 1;
-
-  box-shadow:
-    0 0 12px rgba(254, 215, 0, 0.6),
-    inset 0 0 4px rgba(255, 255, 255, 0.2),
-    0 2px 8px rgba(0, 0, 0, 0.4);
-
-  position: relative;
-  overflow: hidden;
-}
-
-.tour-tag.warriors::before {
-  content: "⚔️";
-  margin-right: 3px;
-  font-size: 10px;
-  opacity: 0.9;
-}
-
-.tour-tag.warriors::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.4),
-    transparent
-  );
-
-  transition: left 0.6s;
-}
-
-.tour-tag.warriors:hover::after {
-  left: 100%;
-}
-
-.tour-tag.tdm {
-  border-color: rgba(248, 55, 65, 0.85);
-  color: #fda4af;
-}
-
-/* GAMING TITLE */
 
 .tour-title {
-  margin: 0 0 8px;
-  font-family: 'Orbitron', sans-serif;
-  font-size: 18px;
+  margin: 0 0 4px;
+  font-family: var(--ca-font-display, "Barlow Condensed", sans-serif);
+  font-size: 1.35rem;
   font-weight: 800;
-  color: #ffffff;
-  letter-spacing: 0.025em;
-  line-height: 1.35;
+  line-height: 1.1;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  color: #ffffff;
 }
 
-/* INFO ROWS */
-
-.tour-meta {
-  margin: 4px 0;
-  font-size: 15px;
-  font-weight: 600;
-  display: flex;
+.tour-map-line {
+  display: inline-flex;
   align-items: center;
-  gap: 7px;
-  line-height: 1.3;
-  font-family: 'Rajdhani', system-ui, sans-serif;
+  gap: 5px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #d4d4d8;
 }
 
-/* LABEL PILLS */
+.tour-map-line svg {
+  color: #f32636;
+}
 
-.meta-label {
-  padding: 3px 7px;
-  border-radius: 7px;
-  font-family: 'Orbitron', sans-serif;
-  font-size: 9px;
+/* Body & Schedule */
+.tour-body {
+  padding: 12px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.tour-schedule-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.tour-schedule-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #a5a5a5;
+}
+
+.tour-schedule-item svg {
+  color: #f32636;
+}
+
+/* Structured Stat Grid (Zero Pills) */
+.tour-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 10px;
+}
+
+.tour-stat-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #101012;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.tour-stat-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.68rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.07em;
-  line-height: 1.35;
-  white-space: nowrap;
-
-  background: rgba(12, 12, 18, 0.96);
-  border: 1px solid rgba(248, 55, 65, 0.58);
-  color: #ffd9dc;
-}
-
-/* VALUES */
-
-.meta-value {
-  font-family: 'Rajdhani', system-ui, sans-serif;
-  font-size: 17px;
-  font-weight: 700;
-  line-height: 1.3;
-  color: #ffffff;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
-}
-
-/* TOURNAMENT ID */
-
-.tour-meta-id .meta-label {
-  border-color: rgba(248, 55, 65, 0.8);
-  color: #ffd9dc;
-}
-
-.tour-meta-id .meta-value {
-  font-family: 'Orbitron', sans-serif;
-  font-size: 12px;
-  font-weight: 600;
   letter-spacing: 0.06em;
-  text-transform: uppercase;
+  color: #a5a5a5;
+}
+
+.tour-stat-value {
+  font-size: 0.95rem;
+  font-weight: 700;
   color: #ffffff;
 }
 
-/* MAP */
-
-.map-highlight {
-  color: #ffaaa0;
-  font-weight: 700;
+.tour-stat-prize .tour-stat-value {
+  color: #fbbf24;
 }
 
-/* TIME */
-
-.time-highlight {
-  color: #ffffff;
-  font-weight: 700;
-}
-
-/* ENTRY FEE + PER KILL */
-
-.highlight-money {
-  color: #6ee7b7;
-  font-size: 18px;
-  font-weight: 700;
-}
-
-/* WINNER PRIZE */
-
-.highlight-prize {
-  color: #ffd43b;
-  font-size: 20px;
-  font-weight: 800;
-}
-
-/* FOOTER — DARKER RED LINE */
-
+/* Footer: Slots + Action */
 .tour-footer {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 12px;
-  padding-top: 8px;
-
-  /* Visible but dark red separator */
-  border-top: 1px solid rgba(153, 27, 27, 0.85);
-
-  box-shadow: 0 -1px 4px rgba(127, 29, 29, 0.12);
 }
-/* SLOTS */
 
 .tour-slots-wrap {
   flex: 1;
   min-width: 0;
 }
 
-.tour-slots {
+.tour-slots-head {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 6px;
-  font-size: 15px;
-  color: #e5e7eb;
+  margin-bottom: 6px;
+}
+
+.tour-slots-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #a5a5a5;
 }
 
 .live-slots {
-  font-family: 'Orbitron', sans-serif;
-  font-size: 14px;
+  font-size: 0.78rem;
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
   color: #ffffff;
 }
 
-.slots-full .live-slots {
-  color: #fecaca;
-}
-
-.full-badge {
-  margin-left: 4px;
-  font-size: 10px;
-}
-
-/* SLOT PROGRESS */
-
-.slots-progress-wrap {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 4px;
+.live-slots.slots-full {
+  color: #f32636;
 }
 
 .slots-progress-track {
-  flex: 1;
+  width: 100%;
   height: 5px;
   border-radius: 999px;
-  background: rgba(15, 10, 15, 0.92);
-  border: 1px solid rgba(127, 29, 29, 0.55);
+  background: #090909;
   overflow: hidden;
 }
 
 .slots-progress-fill {
   height: 100%;
   border-radius: 999px;
-
-  background: linear-gradient(
-    90deg,
-    #991b1b,
-    #dc2626,
-    #ef4444
-  );
-
-  box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
-  transition: width 0.35s ease-out;
+  background: linear-gradient(90deg, #8b101b, #f32636);
+  transition: width 0.3s ease-out;
 }
 
 .slots-progress-fill.full {
-  background: linear-gradient(90deg, #991b1b, #ef4444);
+  background: #ef4444;
 }
 
-/* ==========================================
-   BUTTONS — SMALLER RED GAMING STYLE
-========================================== */
-
 .btn-tour {
-  font-family: 'Orbitron', sans-serif;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-
-  padding: 6px 11px;
-  min-height: 29px;
-  min-width: 0;
-
-  border-radius: 999px;
-  text-decoration: none;
-  border: 1px solid rgba(255, 125, 135, 0.5);
-
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
-
-  background: linear-gradient(
-    135deg,
-    #991b1b 0%,
-    #dc2626 52%,
-    #ef4444 100%
-  );
-
-  color: #ffffff;
-
-  box-shadow:
-    0 0 8px rgba(239, 68, 68, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
-
-  cursor: pointer;
-
-  transition:
-    transform 0.15s ease-out,
-    box-shadow 0.15s ease-out,
-    filter 0.15s ease-out,
-    background 0.15s ease-out;
-
-  width: fit-content;
-  margin-left: auto;
-
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-
+  gap: 6px;
+  min-height: 38px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  border: 1px solid rgba(243, 38, 54, 0.75);
+  background: linear-gradient(135deg, #f32636 0%, #8b101b 100%);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
   flex-shrink: 0;
+  transition: filter 0.16s ease, transform 0.16s ease;
 }
 
-.btn-tour:hover {
-  transform: translateY(-1px);
-
-  background: linear-gradient(
-    135deg,
-    #b91c1c 0%,
-    #ef4444 55%,
-    #fb7185 100%
-  );
-
-  box-shadow: 0 0 12px rgba(239, 68, 68, 0.5);
-  filter: brightness(1.05);
+.btn-tour:hover:not(:disabled) {
+  filter: brightness(1.1);
 }
-
-.btn-tour:active {
-  transform: translateY(1px) scale(0.98);
-  box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
-}
-
-/* LOADING */
 
 .btn-loading {
-  background: linear-gradient(135deg, #374151, #6b7280);
-  border-color: rgba(156, 163, 175, 0.45);
-  box-shadow: 0 0 8px rgba(107, 114, 128, 0.2);
+  background: #27272c;
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #a5a5a5;
+  cursor: wait;
 }
-
-/* FULL */
 
 .btn-full {
-  background: linear-gradient(135deg, #450a0a, #991b1b);
-  border-color: rgba(248, 113, 113, 0.55);
-  box-shadow: 0 0 8px rgba(239, 68, 68, 0.3);
-}
-
-/* JOINED — GREEN AFTER SUCCESSFUL JOIN */
-
-.btn-joined {
-  background: linear-gradient(
-    135deg,
-    #065f46 0%,
-    #059669 55%,
-    #10b981 100%
-  ) !important;
-
-  border-color: rgba(110, 231, 183, 0.65) !important;
-  color: #ffffff !important;
-
-  box-shadow:
-    0 0 10px rgba(16, 185, 129, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
-
-  opacity: 1;
+  background: rgba(139, 16, 27, 0.35);
+  border-color: rgba(243, 38, 54, 0.4);
+  color: #fca5a5;
   cursor: not-allowed;
 }
 
-/* MOBILE — ORIGINAL LAYOUT PRESERVED */
+.btn-joined {
+  background: rgba(34, 197, 94, 0.18);
+  border-color: rgba(34, 197, 94, 0.45);
+  color: #86efac;
+  cursor: default;
+}
 
-@media (max-width: 480px) {
-  .tour-card {
-    max-width: 100%;
-    padding: 12px 14px;
-    margin: 0 4px;
-  }
+.spin-icon {
+  animation: tourSpin 1s linear infinite;
+}
 
-  .tour-title {
-    font-size: 16px;
-  }
-
-  .tour-meta {
-    font-size: 14px;
-    gap: 6px;
-  }
-
-  .meta-label {
-    font-size: 8px;
-    padding: 3px 6px;
-  }
-
-  .meta-value {
-    font-size: 15px;
-  }
-
-  .tour-meta-id .meta-value {
-    font-size: 11px;
-  }
-
-  .highlight-money {
-    font-size: 16px;
-  }
-
-  .highlight-prize {
-    font-size: 18px;
-  }
-
-  .tour-footer {
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 10px;
-  }
-
-  .btn-tour {
-    width: fit-content !important;
-    min-width: 0;
-    padding: 7px 10px;
-    min-height: 28px;
-    font-size: 8px;
-    margin-left: auto !important;
-  }
-
-  .live-slots {
-    font-size: 12px;
-  }
-
-  .slots-progress-track {
-    height: 4px;
+@keyframes tourSpin {
+  to {
+    transform: rotate(360deg);
   }
 }
 
-/* ACCESSIBILITY */
-
 @media (prefers-reduced-motion: reduce) {
   .tour-card,
-  .tour-card::before,
+  .slots-progress-fill,
   .btn-tour,
-  .slots-progress-fill {
-    transition: none !important;
+  .spin-icon {
+    animation: none;
+    transition: none;
   }
 }

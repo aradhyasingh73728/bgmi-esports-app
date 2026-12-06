@@ -1,18 +1,22 @@
-
-// 🔥 Wallet.jsx - GLOBAL LOADER + MOBILE SCROLL + SILENT SYNC + BACKBUTTON
-
-import React, {
-  useEffect,
-  useState,
-  useCallback,
-  useRef,
-} from "react";
-
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import {
+  Wallet as WalletIcon,
+  PlusCircle,
+  ArrowDownCircle,
+  History,
+  Receipt,
+  Landmark,
+  Trophy,
+  TrendingUp,
+  Clock,
+  CheckCircle2,
+  RefreshCw,
+} from "lucide-react";
 import { supabase } from "../supabaseClient";
-import { useLoading } from "../context/LoadingContext";
-
+import { getStoredSession, getAuthToken } from "../utils/security";
+import { subscribeTableChanges } from "../utils/realtimeSync";
 import "./Wallet.css";
 
 const USER_API =
@@ -25,528 +29,325 @@ const DEPOSIT_API =
     ? "http://localhost:5002"
     : "https://deposit-and-join-tournament-server-5002.onrender.com";
 
-// ==========================================
-// AUTH TOKEN
-// ==========================================
-const getAuthToken = () => {
-  try {
-    const storedUser = localStorage.getItem("bgmi_user");
-
-    if (!storedUser) return "";
-
-    const parsedUser = JSON.parse(storedUser);
-
-    return String(
-      parsedUser?.backend_token ||
-      parsedUser?.user?.backend_token ||
-      parsedUser?.token ||
-      parsedUser?.user?.token ||
-      ""
-    ).trim();
-  } catch (error) {
-    return "";
-  }
-};
-
 const Wallet = () => {
   const navigate = useNavigate();
 
-  // GLOBAL LOADER
-  const { setLoading } = useLoading();
-
   const [balance, setBalance] = useState(0);
-  const [supabaseBalance, setSupabaseBalance] = useState(0);
+  const [supabaseBalance, setSupabaseBalance] = useState(null);
   const [deposits, setDeposits] = useState([]);
-  const [user, setUser] = useState(null);
+  const [user] = useState(() => getStoredSession());
+  const [isInitialLoading, setIsInitialLoading] = useState(true);
+  const [syncing, setSyncing] = useState(false);
 
-  // Initial page loading
-  const [isInitialLoading, setIsInitialLoading] =
-    useState(true);
+  const refreshIntervalRef = useRef(null);
 
-  const lastBalanceRef = useRef(0);
-  const refreshTimeoutRef = useRef(null);
+  const profileId = user?.profile_id || user?.user?.profile_id || "";
 
-  // ==========================================
-  // LOAD USER FROM LOCALSTORAGE
-  // ==========================================
-  useEffect(() => {
+  const loadSupabaseBalance = useCallback(async () => {
+    if (!profileId) return null;
     try {
-      const storedUser = JSON.parse(
-        localStorage.getItem("bgmi_user")
-      );
+      const { data, error } = await supabase
+        .from("registeruser")
+        .select("balance")
+        .eq("profile_id", profileId)
+        .maybeSingle();
 
-      console.log(
-        "🔍 User loaded:",
-        storedUser?.profile_id
-      );
-
-      setUser(storedUser);
-    } catch (err) {
-      console.error(
-        "❌ User load error:",
-        err
-      );
-
-      setUser(null);
-      setIsInitialLoading(false);
+      if (!error && data && typeof data.balance !== "undefined") {
+        const supaBalance = Number(data.balance || 0);
+        const safeBalance = Number.isFinite(supaBalance) ? supaBalance : 0;
+        setSupabaseBalance(safeBalance);
+        localStorage.setItem("wallet_balance", safeBalance.toString());
+        return safeBalance;
+      }
+      return null;
+    } catch {
+      return null;
     }
-  }, []);
+  }, [profileId]);
 
-  // ==========================================
-  // SUPABASE BALANCE
-  // ==========================================
-  const loadSupabaseBalance = useCallback(
-    async () => {
-      if (!user?.profile_id) return 0;
+  const loadWalletBalance = useCallback(async () => {
+    if (!profileId) return 0;
+    try {
+      const res = await axios.get(
+        `${USER_API}/api/my-balance?profileId=${encodeURIComponent(profileId)}`,
+        { timeout: 4000 }
+      );
+      const serverBalance = Number(res.data?.balance || 0);
+      setBalance(serverBalance);
+      return serverBalance;
+    } catch {
+      return 0;
+    }
+  }, [profileId]);
 
-      try {
-        const { data, error } =
-          await supabase
-            .from("registeruser")
-            .select("balance")
-            .eq(
-              "profile_id",
-              user.profile_id
-            )
-            .maybeSingle();
+  const loadDeposits = useCallback(async () => {
+    if (!profileId) return;
+    try {
+      const token = getAuthToken();
+      if (!token) return;
 
-        if (!error && data) {
-          const supaBalance = Number(
-            data.balance || 0
-          );
-
-          setSupabaseBalance(supaBalance);
-
-          localStorage.setItem(
-            "wallet_balance",
-            supaBalance.toString()
-          );
-
-          lastBalanceRef.current = supaBalance;
-
-          console.log(
-            "💰 SUPABASE:",
-            supaBalance
-          );
-
-          return supaBalance;
+      const cleanProfileId = String(profileId).trim();
+      const res = await axios.get(
+        `${DEPOSIT_API}/api/deposits?profileId=${encodeURIComponent(
+          cleanProfileId
+        )}&_=${Date.now()}`,
+        {
+          timeout: 5000,
+          headers: { Authorization: `Bearer ${token}` },
         }
+      );
 
-        return 0;
-      } catch (err) {
-        console.error(
-          "Supabase error:",
-          err
-        );
+      const rawDeposits = Array.isArray(res.data?.deposits)
+        ? res.data.deposits
+        : [];
+      const myDeposits = rawDeposits.filter(
+        (d) =>
+          String(d?.profile_id ?? "").trim() === cleanProfileId &&
+          d?.visible !== false
+      );
+      setDeposits([...myDeposits].reverse());
+    } catch {
+      // silent fail
+    }
+  }, [profileId]);
 
-        return 0;
-      }
-    },
-    [user?.profile_id]
-  );
+  const syncAll = useCallback(async () => {
+    await Promise.all([
+      loadSupabaseBalance(),
+      loadWalletBalance(),
+      loadDeposits(),
+    ]);
+  }, [loadSupabaseBalance, loadWalletBalance, loadDeposits]);
 
-  // ==========================================
-  // SERVER BALANCE
-  // ==========================================
-  const loadWalletBalance = useCallback(
-    async () => {
-      if (!user?.profile_id) return 0;
-
-      try {
-        const res = await axios.get(
-          `${USER_API}/api/my-balance?profileId=${encodeURIComponent(
-            user.profile_id
-          )}`,
-          {
-            timeout: 3000,
-          }
-        );
-
-        const serverBalance = Number(
-          res.data?.balance || 0
-        );
-
-        setBalance(serverBalance);
-
-        console.log(
-          "💰 SERVER BALANCE:",
-          serverBalance
-        );
-
-        return serverBalance;
-      } catch (err) {
-        // Silent fail
-        return 0;
-      }
-    },
-    [user?.profile_id]
-  );
-
-  // ==========================================
-  // DEPOSITS
-  // ==========================================
-  const loadDeposits = useCallback(
-    async () => {
-      if (!user?.profile_id) return;
-
-      try {
-        const token = getAuthToken();
-
-        if (!token) {
-          console.error(
-            "❌ Deposit history: Auth token missing"
-          );
-          return;
-        }
-
-        const res = await axios.get(
-          `${DEPOSIT_API}/api/deposits?_=${Date.now()}`,
-          {
-            timeout: 5000,
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-
-        const myDeposits =
-          Array.isArray(res.data?.deposits)
-            ? res.data.deposits
-            : [];
-
-        setDeposits([...myDeposits].reverse());
-
-        console.log(
-          "💳 Deposits loaded:",
-          myDeposits.length,
-          "Profile:",
-          user.profile_id
-        );
-      } catch (err) {
-        console.error(
-          "❌ Deposit history error:",
-          err.response?.status,
-          err.response?.data || err.message
-        );
-      }
-    },
-    [user?.profile_id]
-  );
-
-  // ==========================================
-  // INITIAL LOAD
-  // GLOBAL LOADER
-  // ==========================================
   useEffect(() => {
-    if (!user?.profile_id) {
+    if (!profileId) {
+      setIsInitialLoading(false);
       return;
     }
 
-    if (!isInitialLoading) {
-      return;
-    }
-
-    const initialLoad = async () => {
-      setLoading(true);
-
+    let mounted = true;
+    const init = async () => {
       try {
-        await Promise.all([
-          loadSupabaseBalance(),
-          loadWalletBalance(),
-          loadDeposits(),
-        ]);
-      } catch (error) {
-        console.error(
-          "❌ Initial wallet load error:",
-          error
-        );
+        await syncAll();
       } finally {
-        setIsInitialLoading(false);
-        setLoading(false);
+        if (mounted) {
+          setIsInitialLoading(false);
+        }
       }
     };
 
-    initialLoad();
-  }, [
-    user,
-    isInitialLoading,
-    loadSupabaseBalance,
-    loadWalletBalance,
-    loadDeposits,
-    setLoading,
-  ]);
+    init();
+    return () => {
+      mounted = false;
+    };
+  }, [profileId, syncAll]);
 
-  // ==========================================
-  // SILENT BACKGROUND REFRESH
-  // NO GLOBAL LOADER
-  // ==========================================
   useEffect(() => {
-    if (
-      !user?.profile_id ||
-      isInitialLoading
-    ) {
-      return;
-    }
+    if (!profileId || isInitialLoading) return undefined;
 
-    refreshTimeoutRef.current =
-      setInterval(async () => {
-        await Promise.all([
-          loadSupabaseBalance(),
-          loadWalletBalance(),
-          loadDeposits(),
-        ]);
-      }, 15000);
+    refreshIntervalRef.current = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        syncAll();
+      }
+    }, 15000);
+
+    const unsubUser = subscribeTableChanges({
+      channelPrefix: "wallet-balance",
+      table: "registeruser",
+      filter: `profile_id=eq.${profileId}`,
+      onEvent: () => loadSupabaseBalance(),
+      onSync: (status) => {
+        if (status === "resumed" || status === "online") syncAll();
+      },
+    });
 
     return () => {
-      if (refreshTimeoutRef.current) {
-        clearInterval(
-          refreshTimeoutRef.current
-        );
-      }
+      if (refreshIntervalRef.current) clearInterval(refreshIntervalRef.current);
+      unsubUser();
     };
-  }, [
-    user,
-    loadSupabaseBalance,
-    loadWalletBalance,
-    loadDeposits,
-    isInitialLoading,
-  ]);
+  }, [profileId, isInitialLoading, syncAll, loadSupabaseBalance]);
 
-  // ==========================================
-  // INSTANT TOURNAMENT BALANCE SYNC
-  // NO GLOBAL LOADER
-  // ==========================================
   useEffect(() => {
-    const handleBalanceUpdate =
-      async () => {
-        console.log(
-          "⚡ Tournament sync triggered!"
-        );
-
-        await loadSupabaseBalance();
-        await loadWalletBalance();
-      };
+    const handleBalanceUpdate = async () => {
+      await Promise.all([loadSupabaseBalance(), loadWalletBalance()]);
+    };
 
     const handleStorage = (e) => {
-      if (
-        e.key === "balanceUpdated" ||
-        e.key === "wallet_balance"
-      ) {
+      if (e.key === "balanceUpdated" || e.key === "wallet_balance") {
         handleBalanceUpdate();
       }
     };
 
-    window.addEventListener(
-      "balanceUpdate",
-      handleBalanceUpdate
-    );
-
-    window.addEventListener(
-      "storage",
-      handleStorage
-    );
-
+    window.addEventListener("balanceUpdate", handleBalanceUpdate);
+    window.addEventListener("storage", handleStorage);
     return () => {
-      window.removeEventListener(
-        "balanceUpdate",
-        handleBalanceUpdate
-      );
-
-      window.removeEventListener(
-        "storage",
-        handleStorage
-      );
+      window.removeEventListener("balanceUpdate", handleBalanceUpdate);
+      window.removeEventListener("storage", handleStorage);
     };
-  }, [
-    loadSupabaseBalance,
-    loadWalletBalance,
-  ]);
+  }, [loadSupabaseBalance, loadWalletBalance]);
 
-  // ==========================================
-  // WITHDRAW HISTORY
-  // ==========================================
-  const goToWithdrawHistory = () => {
-    navigate("/withdraw-history");
-  };
+  const displayBalance = supabaseBalance !== null ? supabaseBalance : balance;
 
-  // ==========================================
-  // DISPLAY BALANCE
-  // ==========================================
-  const displayBalance =
-    supabaseBalance > 0
-      ? supabaseBalance
-      : balance;
+  const approvedTotal = deposits
+    .filter((d) => String(d?.status || "").toLowerCase() === "approved")
+    .reduce((sum, d) => sum + Number(d.amount || 0), 0);
 
-  // ==========================================
-  // UI
-  // ==========================================
+  const pendingCount = deposits.filter(
+    (d) => String(d?.status || "").toLowerCase() === "pending"
+  ).length;
+  const approvedCount = deposits.filter(
+    (d) => String(d?.status || "").toLowerCase() === "approved"
+  ).length;
+
   return (
-    <div className="wallet-container">
-
-      {/* HEADER */}
-      <div className="wallet-header">
-        <div className="header-left">
-          <h1>💰 Wallet</h1>
-
-          <p>
-            Welcome back{" "}
-            <strong>
-              {user?.username || "Player"}
-            </strong>
+    <div className="ca-page-shell wallet-container">
+      <header className="ca-page-header">
+        <div>
+          <span className="ca-page-eyebrow">
+            <WalletIcon size={14} /> ESPORTS WALLET
+          </span>
+          <h1 className="ca-page-title">Wallet & Funds</h1>
+          <p className="ca-page-subtitle">
+            Signed in as <strong>{user?.username || "Player"}</strong> · Profile ID{" "}
+            <span className="ca-mono">{profileId || "—"}</span>
           </p>
         </div>
-      </div>
 
-      {/* MAIN CONTENT */}
-      <div className="main-content">
-
-        {/* BALANCE CARD */}
-        <div className="balance-card">
-
-          <div className="balance-info">
-
-            <p className="balance-label">
-              Available Balance
-            </p>
-
-            <h1 className="balance-amount">
-              ₹
-              {displayBalance.toLocaleString()}
-            </h1>
-
-            <p className="profile-id">
-              ID: {user?.profile_id}
-            </p>
-
-            {supabaseBalance > 0 && (
-              <p
-                className="sync-status"
-                style={{
-                  fontSize: "12px",
-                  color: "#28a745",
-                  margin: "4px 0 0 0",
-                }}
-              ></p>
-            )}
-
-          </div>
-
-          <div className="balance-actions">
-
-            <button
-              className="quick-action deposit-quick"
-              onClick={() =>
-                navigate("/deposit")
-              }
-            >
-              ➕ Add Money
-            </button>
-
-            <button
-              className="quick-action withdraw-quick"
-              onClick={() =>
-                navigate("/withdraw")
-              }
-            >
-              ➖ Withdraw
-            </button>
-
-            <button
-              className="quick-action history-quick"
-              onClick={goToWithdrawHistory}
-            >
-              📜 Withdraw History
-            </button>
-
-          </div>
-        </div>
-
-        {/* STATS */}
-        <div className="stats-grid">
-
-          {/* TOTAL DEPOSITS */}
-          <div className="stat-card">
-
-            <div className="stat-icon">
-              📈
-            </div>
-
-            <div>
-              <p>Total Deposits</p>
-
-              <strong>
-                ₹
-                {deposits
-                  .filter(
-                    (d) =>
-                      d.status === "approved"
-                  )
-                  .reduce(
-                    (sum, d) =>
-                      sum +
-                      Number(d.amount || 0),
-                    0
-                  )
-                  .toLocaleString()}
-              </strong>
-            </div>
-
-          </div>
-
-          {/* PENDING */}
-          <div className="stat-card">
-
-            <div className="stat-icon">
-              ⏳
-            </div>
-
-            <div>
-              <p>Pending</p>
-
-              <strong>
-                {
-                  deposits.filter(
-                    (d) =>
-                      d.status === "pending"
-                  ).length
-                }
-              </strong>
-            </div>
-
-          </div>
-
-          {/* APPROVED */}
-          <div className="stat-card">
-
-            <div className="stat-icon">
-              ✅
-            </div>
-
-            <div>
-              <p>Approved</p>
-
-              <strong>
-                {
-                  deposits.filter(
-                    (d) =>
-                      d.status === "approved"
-                  ).length
-                }
-              </strong>
-            </div>
-
-          </div>
-
-        </div>
-
-        {/* EXTRA SPACE FOR SCROLL */}
-        <div
-          style={{
-            height: "80px",
+        <button
+          type="button"
+          className="ca-btn-secondary"
+          disabled={syncing}
+          onClick={async () => {
+            setSyncing(true);
+            await syncAll();
+            setSyncing(false);
           }}
-        ></div>
+        >
+          <RefreshCw size={15} />
+          <span>{syncing ? "Syncing..." : "Sync Balance"}</span>
+        </button>
+      </header>
 
-      </div>
+      {/* Main Balance Hero Card */}
+      <section className="balance-card">
+        <div className="balance-info">
+          <span className="balance-label">AVAILABLE WALLET BALANCE</span>
+          {isInitialLoading ? (
+            <div className="ca-skeleton" style={{ width: 170, height: 42, marginTop: 4 }} />
+          ) : (
+            <div className="balance-amount ca-mono">
+              ₹{displayBalance.toLocaleString("en-IN")}
+            </div>
+          )}
+          <p className="profile-id ca-mono">PLAYER ID: {profileId || "—"}</p>
+        </div>
+
+        <div className="balance-actions">
+          <button
+            type="button"
+            className="ca-btn-primary"
+            onClick={() => navigate("/deposit")}
+          >
+            <PlusCircle size={16} />
+            <span>Add Money</span>
+          </button>
+
+          <button
+            type="button"
+            className="ca-btn-secondary"
+            onClick={() => navigate("/withdraw")}
+          >
+            <ArrowDownCircle size={16} />
+            <span>Withdraw</span>
+          </button>
+        </div>
+      </section>
+
+      {/* Deposit Summary Stats */}
+      <section className="stats-grid">
+        <div className="stat-card">
+          <div className="stat-icon icon-green">
+            <TrendingUp size={20} />
+          </div>
+          <div>
+            <p>Total Approved Deposits</p>
+            <strong className="ca-mono">
+              ₹{approvedTotal.toLocaleString("en-IN")}
+            </strong>
+          </div>
+        </div>
+
+        <div className="stat-card">
+          <div className="stat-icon icon-amber">
+            <Clock size={20} />
+          </div>
+          <div>
+            <p>Pending Deposits</p>
+            <strong className="ca-mono">{pendingCount}</strong>
+          </div>
+        </div>
+
+        <div className="stat-card">
+          <div className="stat-icon icon-red">
+            <CheckCircle2 size={20} />
+          </div>
+          <div>
+            <p>Approved Requests</p>
+            <strong className="ca-mono">{approvedCount}</strong>
+          </div>
+        </div>
+      </section>
+
+      {/* Navigation Shortcuts */}
+      <section className="wallet-shortcuts">
+        <button
+          type="button"
+          className="wallet-shortcut-card"
+          onClick={() => navigate("/deposit-history")}
+        >
+          <Receipt size={18} />
+          <div>
+            <strong>Deposit History</strong>
+            <span>Inspect UPI requests & UTR statuses</span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          className="wallet-shortcut-card"
+          onClick={() => navigate("/withdraw-history")}
+        >
+          <History size={18} />
+          <div>
+            <strong>Withdraw History</strong>
+            <span>Track payouts and bank settlements</span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          className="wallet-shortcut-card"
+          onClick={() => navigate("/bank-details")}
+        >
+          <Landmark size={18} />
+          <div>
+            <strong>Bank & UPI Details</strong>
+            <span>Manage verified withdrawal beneficiary</span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          className="wallet-shortcut-card"
+          onClick={() => navigate("/winning-history")}
+        >
+          <Trophy size={18} />
+          <div>
+            <strong>Winning History</strong>
+            <span>View match prizes & kill earnings</span>
+          </div>
+        </button>
+      </section>
     </div>
   );
 };
