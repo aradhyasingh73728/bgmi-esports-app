@@ -2,12 +2,13 @@
   margin-top: auto;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   background: #090909;
-  padding: 20px;
+  padding: 20px var(--ca-page-gutter, 20px);
 }
 
 .footer-inner {
-  max-width: 1240px;
-  margin: 0 auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -68,6 +69,6 @@
 
 @media (max-width: 768px) {
   .footer-root {
-    padding-bottom: calc(var(--bottom-nav-height, 62px) + 22px + env(safe-area-inset-bottom));
+    padding: 18px var(--ca-page-gutter, 12px) calc(var(--bottom-nav-height, 62px) + 22px + env(safe-area-inset-bottom));
   }
 }

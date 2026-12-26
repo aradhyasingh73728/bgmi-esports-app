@@ -28,7 +28,8 @@
 
   --topbar-height: 64px;
   --bottom-nav-height: 62px;
-  --ca-max-width: 1240px;
+  --ca-max-width: 100%;
+  --ca-page-gutter: clamp(14px, 2vw, 28px);
 }
 
 *,
@@ -105,7 +106,7 @@ a {
   z-index: 1000;
   height: var(--topbar-height);
   width: 100%;
-  padding: 0 20px;
+  padding: 0 var(--ca-page-gutter);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -118,8 +119,8 @@ a {
 
 .app-topbar-inner {
   width: 100%;
-  max-width: var(--ca-max-width);
-  margin: 0 auto;
+  max-width: none;
+  margin: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -173,9 +174,9 @@ a {
 .app-main-esports {
   flex: 1 0 auto;
   width: 100%;
-  max-width: var(--ca-max-width);
-  margin: 0 auto;
-  padding: 20px 20px 44px;
+  max-width: none;
+  margin: 0;
+  padding: 20px var(--ca-page-gutter) 44px;
 }
 
 .page-esports {
@@ -387,10 +388,11 @@ a {
 @media (max-width: 768px) {
   :root {
     --topbar-height: 54px;
+    --ca-page-gutter: 12px;
   }
 
   .app-topbar {
-    padding: 0 12px;
+    padding: 0 var(--ca-page-gutter);
   }
 
   .app-topbar-brand-sub {
@@ -402,7 +404,7 @@ a {
   }
 
   .app-main-esports {
-    padding: 14px 12px calc(var(--bottom-nav-height) + 26px + env(safe-area-inset-bottom));
+    padding: 14px var(--ca-page-gutter) calc(var(--bottom-nav-height) + 26px + env(safe-area-inset-bottom));
   }
 }
 
