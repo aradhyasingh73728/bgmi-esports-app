@@ -22,6 +22,13 @@ import {
   resolveSoloDisplayState,
   SOLO_CANCELLED_BADGE,
 } from "./utils/soloPrize";
+import {
+  isUpcomingOpenTournament,
+  isMatchCompletedOrSettled,
+  buildCompletedLookupSets,
+  buildNormalizedMatchKey,
+  filterOutDeletedTournaments,
+} from "./utils/matchLifecycle";
 
 describe("CRIMSON ARENA security & utility safeguards", () => {
   afterEach(() => {
@@ -186,5 +193,116 @@ describe("Solo Classic dynamic prize pool formula & session logic", () => {
       "BG529W4",
       "123",
     ]);
+  });
+});
+
+describe("Match lifecycle visibility rules", () => {
+  test("isUpcomingOpenTournament keeps upcoming/open lobbies and excludes live/completed/cancelled", () => {
+    expect(isUpcomingOpenTournament({ status: "Upcoming" })).toBe(true);
+    expect(isUpcomingOpenTournament({ status: "Published" })).toBe(true);
+    expect(isUpcomingOpenTournament({ status: "Open" })).toBe(true);
+    expect(isUpcomingOpenTournament({ status: "Scheduled" })).toBe(true);
+    expect(isUpcomingOpenTournament({ status: "" })).toBe(true);
+    expect(isUpcomingOpenTournament({ status: "Live" })).toBe(false);
+    expect(isUpcomingOpenTournament({ tournament_status: "Completed" })).toBe(false);
+    expect(isUpcomingOpenTournament({ status: "Cancelled" })).toBe(false);
+  });
+
+  test("buildNormalizedMatchKey normalizes HH:MM:SS and HH:MM consistently", () => {
+    expect(
+      buildNormalizedMatchKey({
+        tournament_id: "BGJYYC6",
+        date: "2026-12-27",
+        time: "10:00:00",
+      })
+    ).toBe("bgjyyc6|2026-12-27|10:00");
+    expect(
+      buildNormalizedMatchKey({
+        match_key: "BGJYYC6|2026-12-27T00:00:00Z|10:00",
+      })
+    ).toBe("bgjyyc6|2026-12-27|10:00");
+  });
+
+  test("isMatchCompletedOrSettled removes paid/completed/cancelled matches and keeps live/upcoming/unpaid partial_paid", () => {
+    const lookups = buildCompletedLookupSets({
+      historyMatches: [
+        { tournament_id: "BGJYYC6", date: "2026-12-27", time: "10:00:00", status: "completed" },
+      ],
+      sessions: [
+        { tournament_id: "BG99999", date: "2026-12-27", time: "18:00:00", status: "paid" },
+        { tournament_id: "BGPART1", date: "2026-12-27", time: "20:00:00", status: "partial_paid" },
+      ],
+      tournaments: [{ tournament_id: "BGCANC1", status: "cancelled" }],
+    });
+
+    // Completed / settled cases (must hide)
+    expect(isMatchCompletedOrSettled({ status: "paid" })).toBe(true);
+    expect(isMatchCompletedOrSettled({ tournament_status: "completed" })).toBe(true);
+    expect(isMatchCompletedOrSettled({ session_status: "paid" })).toBe(true);
+    expect(isMatchCompletedOrSettled({ session_status: "cancelled_refunded" })).toBe(true);
+    expect(isMatchCompletedOrSettled({ refunded_at: "2026-12-27T11:00:00Z" })).toBe(true);
+    expect(
+      isMatchCompletedOrSettled(
+        { tournament_id: "BGJYYC6", date: "2026-12-27", time: "10:00:00", status: "joined" },
+        lookups
+      )
+    ).toBe(true);
+    expect(
+      isMatchCompletedOrSettled(
+        { tournament_id: "BG99999", date: "2026-12-27", time: "18:00:00", status: "live" },
+        { ...lookups, isLiveView: true }
+      )
+    ).toBe(true);
+    expect(
+      isMatchCompletedOrSettled(
+        { tournament_id: "BGCANC1", status: "joined" },
+        lookups
+      )
+    ).toBe(true);
+
+    // Active / unpaid cases (must remain visible)
+    expect(
+      isMatchCompletedOrSettled(
+        { tournament_id: "BGLIVE1", date: "2026-12-28", time: "12:00:00", status: "live" },
+        lookups
+      )
+    ).toBe(false);
+    expect(
+      isMatchCompletedOrSettled(
+        { tournament_id: "BGUP01", date: "2026-12-28", time: "15:00:00", status: "registered" },
+        lookups
+      )
+    ).toBe(false);
+    expect(
+      isMatchCompletedOrSettled(
+        {
+          tournament_id: "BGPART1",
+          date: "2026-12-27",
+          time: "20:00:00",
+          session_status: "partial_paid",
+          status: "joined",
+        },
+        lookups
+      )
+    ).toBe(false);
+  });
+
+  test("filterOutDeletedTournaments removes missing IDs only when query succeeded", () => {
+    const rows = [
+      { tournament_id: "BGKEEP1", name: "Keep" },
+      { tournament_id: "BGDEL01", name: "Deleted" },
+    ];
+    expect(
+      filterOutDeletedTournaments(rows, {
+        existingTournamentIds: new Set(["bgkeep1"]),
+        tournamentsQueryOk: true,
+      }).map((r) => r.tournament_id)
+    ).toEqual(["BGKEEP1"]);
+    expect(
+      filterOutDeletedTournaments(rows, {
+        existingTournamentIds: new Set(),
+        tournamentsQueryOk: false,
+      }).map((r) => r.tournament_id)
+    ).toEqual(["BGKEEP1", "BGDEL01"]);
   });
 });

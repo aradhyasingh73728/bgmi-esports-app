@@ -13,11 +13,26 @@ import {
   AlertTriangle,
   RefreshCw,
   KeyRound,
+  Eye,
 } from "lucide-react";
 import { useToast } from "../context/ToastContext";
 import { getProfileId, getAuthHeaders } from "../utils/security";
 import { subscribeTableChanges } from "../utils/realtimeSync";
 import { fetchTournamentApi } from "../utils/tournamentApi";
+import {
+  buildCompletedLookupSets,
+  fetchCompletedStatusRowsFromSupabase,
+  filterOutDeletedTournaments,
+  getNormalizedMatchId,
+  isMatchCompletedOrSettled,
+} from "../utils/matchLifecycle";
+import {
+  isSoloClassicTournament,
+  calculateSoloPrizes,
+  groupSoloRankPrizes,
+  SOLO_FOOTNOTE,
+} from "../utils/soloPrize";
+import SoloPrizeModal from "../components/SoloPrizeModal";
 import "./LiveMatches.css";
 
 const formatDate = (value) => {
@@ -55,6 +70,7 @@ function LiveMatches() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [copiedKey, setCopiedKey] = useState("");
+  const [prizeModalData, setPrizeModalData] = useState(null);
 
   const profileId = getProfileId();
 
@@ -92,10 +108,57 @@ function LiveMatches() {
         throw new Error(historyData.error || "Unable to load match history.");
       }
 
-      setLiveMatches(Array.isArray(liveData.matches) ? liveData.matches : []);
-      setHistoryMatches(
-        Array.isArray(historyData.matches) ? historyData.matches : []
+      const rawLiveMatches = Array.isArray(liveData.matches)
+        ? liveData.matches
+        : [];
+      const rawHistoryMatches = Array.isArray(historyData.matches)
+        ? historyData.matches
+        : [];
+
+      const tournamentIds = Array.from(
+        new Set(
+          [...rawLiveMatches, ...rawHistoryMatches]
+            .map(getNormalizedMatchId)
+            .filter(Boolean)
+        )
       );
+      const {
+        sessions,
+        tournaments,
+        existingTournamentIds,
+        tournamentsQueryOk,
+      } = await fetchCompletedStatusRowsFromSupabase(tournamentIds);
+
+      const { completedTournamentIds, completedMatchKeys } =
+        buildCompletedLookupSets({
+          historyMatches: rawHistoryMatches,
+          sessions,
+          tournaments,
+        });
+
+      const existingLiveMatches = filterOutDeletedTournaments(rawLiveMatches, {
+        existingTournamentIds,
+        tournamentsQueryOk,
+      });
+      const existingHistoryMatches = filterOutDeletedTournaments(
+        rawHistoryMatches,
+        {
+          existingTournamentIds,
+          tournamentsQueryOk,
+        }
+      );
+
+      const activeLiveMatches = existingLiveMatches.filter(
+        (m) =>
+          !isMatchCompletedOrSettled(m, {
+            completedTournamentIds,
+            completedMatchKeys,
+            isLiveView: true,
+          })
+      );
+
+      setLiveMatches(activeLiveMatches);
+      setHistoryMatches(existingHistoryMatches);
     } catch (err) {
       setError(err.message || "Unable to load match data.");
     } finally {
@@ -112,7 +175,7 @@ function LiveMatches() {
       }
     }, 12000);
 
-    const unsub = subscribeTableChanges({
+    const unsubTournaments = subscribeTableChanges({
       channelPrefix: "live-matches-sync",
       table: "create_tournament",
       onEvent: () => loadMatches(),
@@ -121,9 +184,25 @@ function LiveMatches() {
       },
     });
 
+    const unsubSessions = subscribeTableChanges({
+      channelPrefix: "live-matches-sessions",
+      table: "match_sessions",
+      pollIntervalMs: 0,
+      onEvent: () => loadMatches(),
+    });
+
+    const unsubJoins = subscribeTableChanges({
+      channelPrefix: "live-matches-joins",
+      table: "tournament_joins",
+      pollIntervalMs: 0,
+      onEvent: () => loadMatches(),
+    });
+
     return () => {
       clearInterval(interval);
-      unsub();
+      unsubTournaments();
+      unsubSessions();
+      unsubJoins();
     };
   }, [loadMatches]);
 
@@ -279,6 +358,46 @@ function LiveMatches() {
                     const credsAvailable = Boolean(
                       match.room_id && match.room_password
                     );
+                    const isSoloClassic = isSoloClassicTournament(match);
+                    const entryFee = getAmount(match.entry_fee);
+                    const rawPrizePool = getAmount(match.prize_pool);
+                    const isFrozen = Boolean(match.frozen_at);
+                    const effectivePaidPlayers =
+                      isFrozen &&
+                      match.frozen_player_count !== undefined &&
+                      match.frozen_player_count !== null
+                        ? Math.max(0, Math.floor(Number(match.frozen_player_count) || 0))
+                        : joined;
+                    const effectiveCollection =
+                      isFrozen &&
+                      match.frozen_collection !== undefined &&
+                      match.frozen_collection !== null
+                        ? Math.max(0, Number(match.frozen_collection) || 0)
+                        : effectivePaidPlayers * entryFee;
+                    const soloCalc = isSoloClassic
+                      ? calculateSoloPrizes({
+                          paidPlayers: effectivePaidPlayers,
+                          collection: effectiveCollection,
+                        })
+                      : null;
+                    const soloRankGroups = soloCalc
+                      ? groupSoloRankPrizes(soloCalc.ranks)
+                      : [];
+                    const soloState = soloCalc
+                      ? {
+                          entryFee,
+                          paidPlayers: soloCalc.paidPlayers,
+                          collection: soloCalc.collection,
+                          pool: soloCalc.pool,
+                          sumPrizes: soloCalc.sumPrizes,
+                          commission: soloCalc.commission,
+                          ranks: soloCalc.ranks,
+                          rankGroups: soloRankGroups,
+                          isFrozen,
+                          isCancelledRefunded: false,
+                          footnote: SOLO_FOOTNOTE,
+                        }
+                      : null;
 
                     return (
                       <motion.article
@@ -320,7 +439,7 @@ function LiveMatches() {
                           <div className="match-info-item">
                             <span>ENTRY FEE</span>
                             <strong className="ca-mono">
-                              ₹{getAmount(match.entry_fee)}
+                              ₹{entryFee}
                             </strong>
                           </div>
                         </div>
@@ -340,12 +459,73 @@ function LiveMatches() {
                           </div>
                         </div>
 
-                        <div className="match-prize-row">
-                          <span>Prize Pool</span>
-                          <strong className="ca-mono">
-                            ₹{getAmount(match.prize_pool)}
-                          </strong>
-                        </div>
+                        {isSoloClassic && soloState ? (
+                          <div className="live-solo-prize-box">
+                            <div className="live-solo-prize-head">
+                              <div className="live-solo-prize-meta">
+                                <span className="live-solo-prize-label">
+                                  <Trophy size={13} />
+                                  {isFrozen ? "Locked Prize Pool" : "Live Prize Pool"}
+                                </span>
+                                {soloState.pool > 0 ? (
+                                  <strong className="ca-mono live-solo-prize-val">
+                                    ₹{soloState.pool.toLocaleString("en-IN")}
+                                  </strong>
+                                ) : (
+                                  <span className="live-solo-prize-pending">
+                                    Dynamic
+                                  </span>
+                                )}
+                              </div>
+
+                              <button
+                                type="button"
+                                className="live-solo-view-btn"
+                                onClick={() =>
+                                  setPrizeModalData({
+                                    tournament: match,
+                                    tournamentId:
+                                      match.tournament_id || match.id || "",
+                                    maxSlots: totalSlots,
+                                    soloState,
+                                  })
+                                }
+                              >
+                                <Eye size={13} />
+                                <span>View</span>
+                              </button>
+                            </div>
+
+                            {soloRankGroups.length > 0 ? (
+                              <div className="live-solo-rank-pills">
+                                {soloRankGroups.map((tier) => (
+                                  <div
+                                    key={tier.label}
+                                    className={`live-solo-rank-pill ${
+                                      tier.startRank === 1 ? "is-first" : ""
+                                    }`}
+                                  >
+                                    <span>{tier.label}</span>
+                                    <strong className="ca-mono">
+                                      ₹{tier.amount.toLocaleString("en-IN")}
+                                    </strong>
+                                  </div>
+                                ))}
+                              </div>
+                            ) : (
+                              <p className="live-solo-prize-note">
+                                Top {Math.min(10, totalSlots)} winners split the pool dynamically as players join.
+                              </p>
+                            )}
+                          </div>
+                        ) : rawPrizePool > 0 ? (
+                          <div className="match-prize-row">
+                            <span>Prize Pool</span>
+                            <strong className="ca-mono">
+                              ₹{rawPrizePool.toLocaleString("en-IN")}
+                            </strong>
+                          </div>
+                        ) : null}
 
                         <div className="room-details">
                           <div className="room-detail-heading">
@@ -496,7 +676,15 @@ function LiveMatches() {
                         <div className="match-prize-row">
                           <span>Total Prize Pool</span>
                           <strong className="ca-mono">
-                            ₹{getAmount(match.prize_pool)}
+                            ₹
+                            {getAmount(match.prize_pool) > 0
+                              ? getAmount(match.prize_pool)
+                              : Array.isArray(match.results)
+                              ? match.results.reduce(
+                                  (sum, r) => sum + getPlayerWinning(r),
+                                  0
+                                )
+                              : 0}
                           </strong>
                         </div>
 
@@ -682,6 +870,16 @@ function LiveMatches() {
           )}
         </>
       )}
+
+      <SoloPrizeModal
+        open={Boolean(prizeModalData)}
+        onClose={() => setPrizeModalData(null)}
+        tournament={prizeModalData?.tournament}
+        tournamentId={prizeModalData?.tournamentId}
+        maxSlots={prizeModalData?.maxSlots || 50}
+        soloState={prizeModalData?.soloState}
+        isJoined={true}
+      />
     </div>
   );
 }

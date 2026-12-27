@@ -2,6 +2,19 @@ import React from "react";
 import { AlertTriangle, RefreshCw, LogIn } from "lucide-react";
 import "./ErrorBoundary.css";
 
+const CHUNK_RELOAD_KEY = "ca_chunk_reload_once";
+
+const isChunkLoadError = (error) => {
+  const name = String(error?.name || "");
+  const message = String(error?.message || "");
+  return (
+    name === "ChunkLoadError" ||
+    /Loading chunk [\w-]+ failed|Failed to fetch dynamically imported module/i.test(
+      message
+    )
+  );
+};
+
 class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
@@ -15,11 +28,33 @@ class ErrorBoundary extends React.Component {
     };
   }
 
-  componentDidCatch() {
-    // Error state is rendered gracefully by ErrorBoundary UI
+  componentDidCatch(error) {
+    if (!isChunkLoadError(error)) return;
+    try {
+      const alreadyReloaded = sessionStorage.getItem(CHUNK_RELOAD_KEY) === "1";
+      if (!alreadyReloaded) {
+        sessionStorage.setItem(CHUNK_RELOAD_KEY, "1");
+        window.location.reload();
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }
+
+  componentDidMount() {
+    try {
+      sessionStorage.removeItem(CHUNK_RELOAD_KEY);
+    } catch {
+      // Ignore storage access errors
+    }
   }
 
   handleReload = () => {
+    try {
+      sessionStorage.removeItem(CHUNK_RELOAD_KEY);
+    } catch {
+      // Ignore storage access errors
+    }
     window.location.reload();
   };
 

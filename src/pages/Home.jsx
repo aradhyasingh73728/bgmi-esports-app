@@ -14,6 +14,7 @@ import {
 import TournamentCard from "../components/TournamentCard";
 import { subscribeTableChanges } from "../utils/realtimeSync";
 import { fetchTournamentApi } from "../utils/tournamentApi";
+import { isUpcomingOpenTournament } from "../utils/matchLifecycle";
 import heroArenaImg from "../assets/images/hero_crimson_arena_1796537118576.jpg";
 import "./Home.css";
 
@@ -31,7 +32,11 @@ const readCache = () => {
 
 const writeCache = (list) => {
   try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify(list));
+    if (!Array.isArray(list) || list.length === 0) {
+      localStorage.removeItem(CACHE_KEY);
+    } else {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(list));
+    }
   } catch {
     // Ignore storage quota errors
   }
@@ -59,11 +64,6 @@ const filterPublishedTournaments = (tournaments) => {
     const hiddenValue = t.is_hidden;
     const visibleValue = t.is_visible;
 
-    const status = String(t.tournament_status || t.status || "")
-      .trim()
-      .toLowerCase()
-      .replace(/[\s_-]+/g, "");
-
     if (isTrue(hiddenValue)) return false;
     if (isFalse(visibleValue)) return false;
 
@@ -75,16 +75,7 @@ const filterPublishedTournaments = (tournaments) => {
       return false;
     }
 
-    const upcomingStatuses = [
-      "upcoming",
-      "published",
-      "open",
-      "registrationopen",
-      "scheduled",
-      "active",
-    ];
-
-    if (status && !upcomingStatuses.includes(status)) {
+    if (!isUpcomingOpenTournament(t)) {
       return false;
     }
 
@@ -281,7 +272,7 @@ const Home = () => {
     const unsubTournaments = subscribeTableChanges({
       channelPrefix: "home-tourneys",
       table: "create_tournament",
-      pollIntervalMs: 20000,
+      pollIntervalMs: 12000,
       onEvent: scheduleRefresh,
       onSync: (state) => {
         if (state === "resumed" || state === "online" || state === "poll") {

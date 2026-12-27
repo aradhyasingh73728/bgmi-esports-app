@@ -3,6 +3,8 @@ import { useSearchParams } from "react-router-dom";
 import { Trophy, Search, RefreshCw, AlertTriangle } from "lucide-react";
 import TournamentCard from "../components/TournamentCard";
 import { fetchTournamentApi } from "../utils/tournamentApi";
+import { subscribeTableChanges } from "../utils/realtimeSync";
+import { isUpcomingOpenTournament } from "../utils/matchLifecycle";
 import "./Tournaments.css";
 
 const isTrue = (value) =>
@@ -147,6 +149,7 @@ const Tournaments = () => {
           if (t.published !== undefined && t.published !== null && !isTrue(t.published)) {
             return false;
           }
+          if (!isUpcomingOpenTournament(t)) return false;
           return true;
         });
       setTournaments(normalized);
@@ -159,6 +162,37 @@ const Tournaments = () => {
 
   useEffect(() => {
     fetchTournaments();
+
+    let timer;
+    const scheduleRefresh = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => fetchTournaments(), 400);
+    };
+
+    const unsubTournaments = subscribeTableChanges({
+      channelPrefix: "tournaments-list",
+      table: "create_tournament",
+      pollIntervalMs: 12000,
+      onEvent: scheduleRefresh,
+      onSync: (state) => {
+        if (state === "resumed" || state === "online" || state === "poll") {
+          fetchTournaments();
+        }
+      },
+    });
+
+    const unsubJoins = subscribeTableChanges({
+      channelPrefix: "tournaments-joins",
+      table: "tournament_joins",
+      pollIntervalMs: 0,
+      onEvent: scheduleRefresh,
+    });
+
+    return () => {
+      clearTimeout(timer);
+      unsubTournaments();
+      unsubJoins();
+    };
   }, [fetchTournaments]);
 
   const availableCategories = useMemo(() => {

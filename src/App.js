@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from "react";
+import React from "react";
 import { MotionConfig } from "framer-motion";
 import {
   BrowserRouter as Router,
@@ -22,33 +22,25 @@ import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ForgotPassword from "./pages/ForgotPassword";
+import Tournaments from "./pages/Tournaments";
+import TournamentDetails from "./pages/TournamentDetails";
+import MyMatches from "./pages/MyMatches";
+import LiveMatches from "./pages/LiveMatches";
+import Profile from "./pages/Profile";
+import Wallet from "./pages/Wallet";
+import Deposit from "./pages/Deposit";
+import DepositQR from "./pages/DepositQR";
+import DepositHistory from "./pages/DepositHistory";
+import Withdraw from "./pages/Withdraw";
+import WithdrawHistory from "./pages/WithdrawHistory";
+import BankDetails from "./pages/BankDetails";
+import WinningHistory from "./pages/WinningHistory";
+import Help from "./pages/Help";
+import Rules from "./pages/Rules";
+import Leaderboard from "./pages/Leaderboard";
+import Notifications from "./pages/Notifications";
 
 import "./styles/appTheme.css";
-
-const Tournaments = lazy(() => import("./pages/Tournaments"));
-const TournamentDetails = lazy(() => import("./pages/TournamentDetails"));
-const MyMatches = lazy(() => import("./pages/MyMatches"));
-const LiveMatches = lazy(() => import("./pages/LiveMatches"));
-const Profile = lazy(() => import("./pages/Profile"));
-const Wallet = lazy(() => import("./pages/Wallet"));
-const Deposit = lazy(() => import("./pages/Deposit"));
-const DepositQR = lazy(() => import("./pages/DepositQR"));
-const DepositHistory = lazy(() => import("./pages/DepositHistory"));
-const Withdraw = lazy(() => import("./pages/Withdraw"));
-const WithdrawHistory = lazy(() => import("./pages/WithdrawHistory"));
-const BankDetails = lazy(() => import("./pages/BankDetails"));
-const WinningHistory = lazy(() => import("./pages/WinningHistory"));
-const Help = lazy(() => import("./pages/Help"));
-const Rules = lazy(() => import("./pages/Rules"));
-const Leaderboard = lazy(() => import("./pages/Leaderboard"));
-const Notifications = lazy(() => import("./pages/Notifications"));
-
-const PageSuspenseFallback = () => (
-  <div className="ca-page-shell ca-route-loader" aria-busy="true" aria-label="Loading page">
-    <div className="ca-skeleton" style={{ height: 68 }} />
-    <div className="ca-skeleton" style={{ height: 220 }} />
-  </div>
-);
 
 const MainLayout = ({ children }) => {
   const location = useLocation();
@@ -87,7 +79,7 @@ const MainLayout = ({ children }) => {
       <OfflineIndicator />
 
       <main className="app-main-esports">
-        <Suspense fallback={<PageSuspenseFallback />}>{children}</Suspense>
+        {children}
       </main>
 
       <PWAInstallBanner />
@@ -129,9 +121,7 @@ const PublicOrProtectedRules = () => {
         </div>
       </header>
       <main className="app-main-esports">
-        <Suspense fallback={<PageSuspenseFallback />}>
-          <Rules />
-        </Suspense>
+        <Rules />
       </main>
     </div>
   );

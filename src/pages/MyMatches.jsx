@@ -17,6 +17,14 @@ import {
 import { useToast } from "../context/ToastContext";
 import { getProfileId, getAuthHeaders } from "../utils/security";
 import { subscribeTableChanges } from "../utils/realtimeSync";
+import { fetchTournamentApi } from "../utils/tournamentApi";
+import {
+  buildCompletedLookupSets,
+  fetchCompletedStatusRowsFromSupabase,
+  filterOutDeletedTournaments,
+  getNormalizedMatchId,
+  isMatchCompletedOrSettled,
+} from "../utils/matchLifecycle";
 import { isSoloClassicTournament, SOLO_FOOTNOTE } from "../utils/soloPrize";
 import "./MyMatches.css";
 
@@ -32,7 +40,9 @@ const readCache = (profileId) => {
   try {
     const raw = localStorage.getItem(cacheKeyFor(profileId));
     const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
+    return Array.isArray(parsed)
+      ? parsed.filter((m) => !isMatchCompletedOrSettled(m))
+      : [];
   } catch {
     return [];
   }
@@ -41,7 +51,11 @@ const readCache = (profileId) => {
 const writeCache = (profileId, list) => {
   if (!profileId) return;
   try {
-    localStorage.setItem(cacheKeyFor(profileId), JSON.stringify(list));
+    if (!Array.isArray(list) || list.length === 0) {
+      localStorage.removeItem(cacheKeyFor(profileId));
+    } else {
+      localStorage.setItem(cacheKeyFor(profileId), JSON.stringify(list));
+    }
   } catch {
     /* ignore quota errors */
   }
@@ -317,25 +331,74 @@ const MyMatches = () => {
       if (!silent) setFetchError("");
 
       try {
-        const res = await fetch(
-          `${API_URL}/api/my-matches?profileId=${encodeURIComponent(profileId)}`,
-          {
-            method: "GET",
-            headers: getAuthHeaders({ Accept: "application/json" }),
-            cache: "no-store",
-          }
-        );
+        const encodedProfileId = encodeURIComponent(profileId);
+        const headers = getAuthHeaders({ Accept: "application/json" });
 
+        const [myMatchesResult, historyResult] = await Promise.allSettled([
+          fetch(`${API_URL}/api/my-matches?profileId=${encodedProfileId}`, {
+            method: "GET",
+            headers,
+            cache: "no-store",
+          }),
+          fetchTournamentApi(
+            `/api/player/match-history?profileId=${encodedProfileId}`,
+            { headers }
+          ),
+        ]);
+
+        if (myMatchesResult.status !== "fulfilled") {
+          throw myMatchesResult.reason || new Error("Unable to fetch registrations.");
+        }
+
+        const res = myMatchesResult.value;
         const data = await res.json().catch(() => ({}));
 
         if (!res.ok) {
           throw new Error(data?.message || data?.error || `HTTP ${res.status}`);
         }
 
+        let historyMatches = [];
+        if (historyResult.status === "fulfilled" && historyResult.value?.ok) {
+          const historyData = await historyResult.value.json().catch(() => ({}));
+          if (Array.isArray(historyData.matches)) {
+            historyMatches = historyData.matches;
+          }
+        }
+
         if (currentRequestId !== requestIdRef.current) return;
 
         const matches = Array.isArray(data.matches) ? data.matches : [];
-        const nextList = sortMatches(removeDuplicateMatches(matches));
+        const tournamentIds = matches.map(getNormalizedMatchId).filter(Boolean);
+        const {
+          sessions,
+          tournaments,
+          existingTournamentIds,
+          tournamentsQueryOk,
+        } = await fetchCompletedStatusRowsFromSupabase(tournamentIds);
+
+        if (currentRequestId !== requestIdRef.current) return;
+
+        const { completedTournamentIds, completedMatchKeys } =
+          buildCompletedLookupSets({
+            historyMatches,
+            sessions,
+            tournaments,
+          });
+
+        const existingMatches = filterOutDeletedTournaments(matches, {
+          existingTournamentIds,
+          tournamentsQueryOk,
+        });
+
+        const activeMatches = existingMatches.filter(
+          (m) =>
+            !isMatchCompletedOrSettled(m, {
+              completedTournamentIds,
+              completedMatchKeys,
+            })
+        );
+
+        const nextList = sortMatches(removeDuplicateMatches(activeMatches));
 
         setAllMatches((previous) =>
           JSON.stringify(previous) === JSON.stringify(nextList)
@@ -396,10 +459,18 @@ const MyMatches = () => {
       onEvent: scheduleRefresh,
     });
 
+    const unsubSessions = subscribeTableChanges({
+      channelPrefix: "mymatches-sessions",
+      table: "match_sessions",
+      pollIntervalMs: 0,
+      onEvent: scheduleRefresh,
+    });
+
     return () => {
       clearTimeout(timer);
       unsubJoins();
       unsubTournaments();
+      unsubSessions();
     };
   }, [profileId, fetchMatches]);
 
