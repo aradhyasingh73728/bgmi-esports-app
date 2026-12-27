@@ -11,7 +11,7 @@ const PWAInstallBanner = () => {
   return (
     <aside className="pwa-install-banner" role="region" aria-label="Install Crimson Arena app">
       <div className="pwa-install-info">
-        <img src="/pwa-icon.svg" alt="" className="pwa-install-icon" />
+        <img src="/logo192.png" alt="CRIMSON ARENA" className="pwa-install-icon" />
         <div className="pwa-install-text">
           <strong>Install CRIMSON ARENA</strong>
           <span>Launch faster in full-screen app mode</span>

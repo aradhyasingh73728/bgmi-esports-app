@@ -1,13 +1,13 @@
 /* eslint-disable no-restricted-globals */
-const CACHE_NAME = "crimson-arena-shell-v2";
+const CACHE_NAME = "crimson-arena-shell-v4";
 const OFFLINE_URL = "/offline.html";
 
 const PRECACHE_URLS = [
   "/manifest.json",
   "/offline.html",
-  "/pwa-icon.svg",
-  "/pwa-icon-maskable.svg",
   "/logo192.png",
+  "/logo512.png",
+  "/pwa-icon-maskable.png",
   "/assets/bgmi-logo.png",
 ];
 

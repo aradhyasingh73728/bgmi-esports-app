@@ -77,7 +77,7 @@ const NotificationBell = () => {
           body: notif.room_id
             ? "New match update available inside CRIMSON ARENA."
             : String(notif.message || "").slice(0, 110),
-          icon: "/pwa-icon.svg",
+          icon: "/logo192.png",
         });
       } catch {
         // Ignore browser notification errors

@@ -23,15 +23,9 @@
       "purpose": "any"
     },
     {
-      "src": "pwa-icon.svg",
-      "type": "image/svg+xml",
-      "sizes": "any",
-      "purpose": "any"
-    },
-    {
-      "src": "pwa-icon-maskable.svg",
-      "type": "image/svg+xml",
-      "sizes": "any",
+      "src": "pwa-icon-maskable.png",
+      "type": "image/png",
+      "sizes": "512x512",
       "purpose": "maskable"
     }
   ],

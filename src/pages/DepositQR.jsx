@@ -1,6 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate, Link } from "react-router-dom";
-import { QRCodeSVG } from "qrcode.react";
 import {
   QrCode,
   ArrowLeft,
@@ -9,7 +8,6 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { useToast } from "../context/ToastContext";
-import { buildUpiUri } from "../utils/upi";
 import {
   getStoredSession,
   getAuthToken,
@@ -34,8 +32,6 @@ export default function DepositQR() {
   const [utr, setUtr] = useState("");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
-
-  const upiUri = useMemo(() => buildUpiUri(amount), [amount]);
 
   useEffect(() => {
     const selectedAmount = Number(location.state?.amount);
@@ -179,19 +175,11 @@ export default function DepositQR() {
         {/* QR Display Card */}
         <section className="qr-image-section">
           <div className="qr-image-wrapper">
-            {upiUri ? (
-              <QRCodeSVG
-                value={upiUri}
-                size={230}
-                level="M"
-                marginSize={2}
-                bgColor="#ffffff"
-                fgColor="#090909"
-                className="payment-qr-image"
-              />
-            ) : (
-              <p>QR could not be generated.</p>
-            )}
+            <img
+              src="/qr.png"
+              alt={`Scan QR to pay ₹${amount.toLocaleString("en-IN")}`}
+              className="payment-qr-image"
+            />
           </div>
 
           <p className="qr-payment-text ca-mono">

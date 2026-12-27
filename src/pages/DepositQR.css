@@ -26,7 +26,7 @@
 }
 
 .qr-image-wrapper {
-  padding: 16px;
+  padding: 10px;
   border-radius: 14px;
   background: #ffffff;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
@@ -34,8 +34,13 @@
 
 .payment-qr-image {
   display: block;
+  width: 248px;
   max-width: 100%;
+  aspect-ratio: 1 / 1;
   height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+  image-rendering: crisp-edges;
 }
 
 .qr-payment-text {
