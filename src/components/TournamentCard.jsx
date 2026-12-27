@@ -12,9 +12,20 @@ import {
   CheckCircle2,
   XCircle,
   Loader2,
+  Lock,
+  Ban,
+  Eye,
 } from "lucide-react";
 import { supabase, isSupabaseConfigured } from "../supabaseClient";
 import { getProfileId, getAuthHeaders } from "../utils/security";
+import {
+  isSoloClassicTournament,
+  calculateSoloPrizes,
+  groupSoloRankPrizes,
+  SOLO_CANCELLED_BADGE,
+} from "../utils/soloPrize";
+import { useSoloPrizeSession } from "../hooks/useSoloPrizeSync";
+import SoloPrizeModal from "./SoloPrizeModal";
 import mapSanhokTactical from "../assets/images/map_sanhok_tactical_1796537117915.jpg";
 import mapVikendiTactical from "../assets/images/map_vikendi_tactical_1796537117581.jpg";
 import "./TournamentCard.css";
@@ -245,7 +256,7 @@ const startGlobalUpdates = () => {
     if (document.visibilityState === "visible") {
       refreshAll();
     }
-  }, 20000);
+  }, 15000);
 
   document.addEventListener("visibilitychange", onVisibilityChange);
 };
@@ -385,6 +396,7 @@ const TournamentCard = ({ t }) => {
   const [profileId] = useState(() => getProfileId());
   const key = makeKey(tournamentId, tournamentDate, tournamentTime, profileId);
   const [status, setStatus] = useState(() => statusCache.get(key) || null);
+  const [showPrizeModal, setShowPrizeModal] = useState(false);
 
   useEffect(() => {
     if (!tournamentId) return undefined;
@@ -405,15 +417,25 @@ const TournamentCard = ({ t }) => {
     );
   }, [key, tournamentId, tournamentDate, tournamentTime, profileId, fallbackMax]);
 
-  if (status?.deleted || deletedTournamentIds.has(tournamentId)) {
-    return null;
-  }
-
+  const isDeleted = Boolean(status?.deleted || deletedTournamentIds.has(tournamentId));
   const isInitialLoading = !status;
   const registeredSlots = status?.registered ?? 0;
   const maxSlots = status?.max ?? fallbackMax;
   const isJoined = Boolean(status?.joined);
   const isFull = status ? registeredSlots >= maxSlots : false;
+
+  const isTdm = String(tournamentType).toLowerCase() === "tdm";
+  const isSoloClassic = !isDeleted && isSoloClassicTournament(t);
+
+  const { soloState } = useSoloPrizeSession({
+    tournament: t,
+    enabled: isSoloClassic,
+    fallbackPaidPlayers: registeredSlots,
+  });
+
+  if (isDeleted) {
+    return null;
+  }
 
   const filledPercent =
     maxSlots > 0
@@ -426,11 +448,26 @@ const TournamentCard = ({ t }) => {
     tournamentType
   );
 
-  const isTdm = String(tournamentType).toLowerCase() === "tdm";
+  // Compute motivating full-lobby preview for Solo cards (when not frozen/cancelled)
+  const numericEntry = Math.max(0, Number(entryFee) || 0);
+  const fullLobbyCalc = isSoloClassic
+    ? calculateSoloPrizes({
+        paidPlayers: maxSlots,
+        collection: maxSlots * numericEntry,
+      })
+    : null;
+  const cardPreviewGroups =
+    isSoloClassic && soloState
+      ? soloState.isFrozen
+        ? soloState.rankGroups
+        : groupSoloRankPrizes(fullLobbyCalc?.ranks || [])
+      : [];
 
   return (
     <motion.article
-      className={`tour-card ${isTdm ? "tdm-card" : ""}`}
+      className={`tour-card ${isTdm ? "tdm-card" : ""} ${
+        isSoloClassic ? "solo-dynamic-card" : ""
+      }`}
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.24, ease: "easeOut" }}
@@ -478,32 +515,110 @@ const TournamentCard = ({ t }) => {
           </span>
         </div>
 
-        <div className="tour-stats-grid">
-          <div className="tour-stat-cell">
-            <span className="tour-stat-label">Entry Fee</span>
-            <strong className="tour-stat-value ca-mono">
-              {Number(entryFee) === 0 ? "FREE" : `₹${entryFee}`}
-            </strong>
+        {isSoloClassic && soloState ? (
+          <div className="tour-solo-section">
+            <div className="tour-stats-grid tour-solo-stats">
+              <div className="tour-stat-cell">
+                <span className="tour-stat-label">Entry Fee</span>
+                <strong className="tour-stat-value ca-mono">
+                  {numericEntry === 0 ? "FREE" : `₹${numericEntry}`}
+                </strong>
+              </div>
+
+              <div className="tour-stat-cell tour-stat-prize">
+                <span className="tour-stat-label">
+                  <Trophy size={11} /> Winners
+                </span>
+                <strong className="tour-stat-value">
+                  {soloState.isFrozen
+                    ? `Top ${Math.min(10, soloState.paidPlayers)}`
+                    : "Top 10"}
+                </strong>
+              </div>
+            </div>
+
+            {soloState.isCancelledRefunded ? (
+              <div className="tour-solo-cancelled-badge" role="status">
+                <Ban size={13} />
+                <span>{SOLO_CANCELLED_BADGE}</span>
+              </div>
+            ) : (
+              <div className="tour-solo-preview-box">
+                <div className="tour-solo-preview-head">
+                  <span className="tour-solo-preview-title">
+                    {soloState.isFrozen ? (
+                      <>
+                        <Lock size={11} /> Locked Rank Prizes
+                      </>
+                    ) : (
+                      <>If Full ({maxSlots} Players)</>
+                    )}
+                  </span>
+
+                  <button
+                    type="button"
+                    className="tour-solo-view-btn"
+                    onClick={() => setShowPrizeModal(true)}
+                  >
+                    <Eye size={12} />
+                    <span>View</span>
+                  </button>
+                </div>
+
+                {cardPreviewGroups.length > 0 && (
+                  <div className="tour-solo-rank-grid">
+                    {cardPreviewGroups.map((tier) => (
+                      <div
+                        key={tier.label}
+                        className={`tour-solo-rank-chip ${
+                          tier.startRank === 1 ? "is-first" : ""
+                        }`}
+                      >
+                        <span className="tour-solo-rank-lbl">{tier.label}</span>
+                        <strong className="tour-solo-rank-amt ca-mono">
+                          ₹{tier.amount.toLocaleString("en-IN")}
+                        </strong>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <p className="tour-solo-helper-line">
+                  {soloState.isFrozen
+                    ? "Final payouts are locked. Tap View for rank details."
+                    : "Grows live with paid players. Tap View for live & estimate."}
+                </p>
+              </div>
+            )}
           </div>
-
-          {perKill !== undefined && perKill !== null && (
+        ) : (
+          <div className="tour-stats-grid">
             <div className="tour-stat-cell">
-              <span className="tour-stat-label">
-                <Crosshair size={11} /> Per Kill
-              </span>
-              <strong className="tour-stat-value ca-mono">₹{perKill}</strong>
+              <span className="tour-stat-label">Entry Fee</span>
+              <strong className="tour-stat-value ca-mono">
+                {Number(entryFee) === 0 ? "FREE" : `₹${entryFee}`}
+              </strong>
             </div>
-          )}
 
-          {winnerPrize !== undefined && winnerPrize !== null && (
-            <div className="tour-stat-cell tour-stat-prize">
-              <span className="tour-stat-label">
-                <Trophy size={11} /> Prize Pool
-              </span>
-              <strong className="tour-stat-value ca-mono">₹{winnerPrize}</strong>
-            </div>
-          )}
-        </div>
+            {perKill !== undefined && perKill !== null && (
+              <div className="tour-stat-cell">
+                <span className="tour-stat-label">
+                  <Crosshair size={11} /> Per Kill
+                </span>
+                <strong className="tour-stat-value ca-mono">₹{perKill}</strong>
+              </div>
+            )}
+
+            {winnerPrize !== undefined && winnerPrize !== null && (
+              <div className="tour-stat-cell tour-stat-prize">
+                <span className="tour-stat-label">
+                  <Trophy size={11} /> Prize Pool
+                </span>
+                <strong className="tour-stat-value ca-mono">₹{winnerPrize}</strong>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Footer: Slots & Action */}
         <div className="tour-footer">
@@ -556,6 +671,19 @@ const TournamentCard = ({ t }) => {
           )}
         </div>
       </div>
+
+      {isSoloClassic && soloState && (
+        <SoloPrizeModal
+          open={showPrizeModal}
+          onClose={() => setShowPrizeModal(false)}
+          tournament={t}
+          tournamentId={tournamentId}
+          maxSlots={maxSlots}
+          soloState={soloState}
+          isJoined={isJoined}
+          isFull={isFull}
+        />
+      )}
     </motion.article>
   );
 };

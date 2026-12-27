@@ -15,6 +15,8 @@ import {
   Gamepad2,
   Hash,
   Loader2,
+  Lock,
+  Ban,
 } from "lucide-react";
 import {
   getStoredSession,
@@ -23,6 +25,15 @@ import {
 } from "../utils/security";
 import { useToast } from "../context/ToastContext";
 import { fetchTournamentApi } from "../utils/tournamentApi";
+import { subscribeTableChanges } from "../utils/realtimeSync";
+import {
+  isSoloClassicTournament,
+  calculateSoloPrizes,
+  fetchRegisterUserWalletBalance,
+  SOLO_CANCELLED_BADGE,
+  SOLO_FOOTNOTE,
+} from "../utils/soloPrize";
+import { useSoloPrizeSession } from "../hooks/useSoloPrizeSync";
 import "./TournamentDetails.css";
 
 const isLocalhost =
@@ -172,6 +183,7 @@ const TournamentDetails = () => {
   const [balance, setBalance] = useState(0);
   const [user, setUser] = useState(null);
   const [errorMsg, setErrorMsg] = useState("");
+  const [soloPreviewCount, setSoloPreviewCount] = useState(null);
 
   const isMountedRef = useRef(true);
   const slotsLoadedRef = useRef(false);
@@ -199,36 +211,44 @@ const TournamentDetails = () => {
         return;
       }
 
-      let data = null;
-      const encodedProfileId = encodeURIComponent(profileId);
-      const headers = getAuthHeaders({ Accept: "application/json" });
+      const supaWalletBalance = await fetchRegisterUserWalletBalance(profileId);
+      let currentBalance = supaWalletBalance;
+      let resolvedUsername =
+        storedUser?.username || storedUser?.user?.username || "";
 
-      for (const base of [USER_API, JOIN_API]) {
-        try {
-          const response = await fetch(
-            `${base}/api/my-balance?profileId=${encodedProfileId}`,
-            { method: "GET", headers, cache: "no-store" }
-          );
-          if (response.ok) {
-            data = await response.json().catch(() => null);
-            if (data && typeof data.balance !== "undefined") break;
+      if (currentBalance === null) {
+        let data = null;
+        const encodedProfileId = encodeURIComponent(profileId);
+        const headers = getAuthHeaders({ Accept: "application/json" });
+
+        for (const base of [USER_API, JOIN_API]) {
+          try {
+            const response = await fetch(
+              `${base}/api/my-balance?profileId=${encodedProfileId}`,
+              { method: "GET", headers, cache: "no-store" }
+            );
+            if (response.ok) {
+              data = await response.json().catch(() => null);
+              const rawBal = data?.wallet_balance ?? data?.balance;
+              if (data && typeof rawBal !== "undefined") {
+                currentBalance = Number(rawBal || 0);
+                if (data?.username) resolvedUsername = data.username;
+                break;
+              }
+            }
+          } catch {
+            // Try next balance microservice
           }
-        } catch {
-          // Try next balance microservice
         }
       }
 
-      const currentBalance = Number(data?.balance || 0);
+      const safeBalance = Number(currentBalance || 0);
 
       if (isMountedRef.current) {
-        setBalance(Number.isFinite(currentBalance) ? currentBalance : 0);
+        setBalance(Number.isFinite(safeBalance) ? safeBalance : 0);
         setUser({
           ...storedUser,
-          username:
-            data?.username ||
-            storedUser?.username ||
-            storedUser?.user?.username ||
-            "",
+          username: resolvedUsername,
         });
       }
     } catch {
@@ -239,12 +259,34 @@ const TournamentDetails = () => {
   }, []);
 
   useEffect(() => {
-    if (!getProfileId()) {
+    const profileId = getProfileId();
+    if (!profileId) {
       setBalanceLoading(false);
       navigate("/login");
-      return;
+      return undefined;
     }
     loadBalance();
+
+    const unsubBalance = subscribeTableChanges({
+      channelPrefix: "td-wallet-balance",
+      table: "registeruser",
+      filter: `profile_id=eq.${profileId}`,
+      pollIntervalMs: 15000,
+      onEvent: () => loadBalance(),
+      onSync: (status) => {
+        if (status === "poll" || status === "resumed" || status === "online") {
+          loadBalance();
+        }
+      },
+    });
+
+    const handleBalanceEvt = () => loadBalance();
+    window.addEventListener("balanceUpdate", handleBalanceEvt);
+
+    return () => {
+      unsubBalance();
+      window.removeEventListener("balanceUpdate", handleBalanceEvt);
+    };
   }, [getProfileId, loadBalance, navigate]);
 
   useEffect(() => {
@@ -410,6 +452,14 @@ const TournamentDetails = () => {
       document.removeEventListener("visibilitychange", refreshSlots);
     };
   }, [statusReady, checkSlots]);
+
+  const isSoloClassic = Boolean(tournament) && isSoloClassicTournament(tournament);
+
+  const { soloState } = useSoloPrizeSession({
+    tournament,
+    enabled: isSoloClassic,
+    fallbackPaidPlayers: liveSlots,
+  });
 
   if (isTournamentLoading) {
     return (
@@ -644,7 +694,7 @@ const TournamentDetails = () => {
       <div className="tdm-info-grid">
         <div className="tdm-info-card">
           <span className="tdm-info-label">
-            <Coins size={15} /> Entry Fee
+            <Coins size={15} /> {isSoloClassic ? "Entry Fee / Player" : "Entry Fee"}
           </span>
           <strong className="tdm-info-value ca-mono">
             {tournamentEntryFee === 0 ? "FREE" : `₹${tournamentEntryFee}`}
@@ -673,14 +723,64 @@ const TournamentDetails = () => {
           )}
         </div>
 
-        <div className="tdm-info-card">
-          <span className="tdm-info-label">
-            <Trophy size={15} /> Prize Pool
-          </span>
-          <strong className="tdm-info-value ca-mono text-gold">
-            ₹{tournamentPrize.toLocaleString("en-IN")}
-          </strong>
-        </div>
+        {isSoloClassic && soloState ? (
+          <>
+            <div className="tdm-info-card">
+              <span className="tdm-info-label">
+                <Users size={15} /> Joined Paid Players
+              </span>
+              <strong className="tdm-info-value ca-mono">
+                {soloState.isCancelledRefunded ? "—" : soloState.paidPlayers}
+              </strong>
+              <span className="tdm-info-sub">
+                {soloState.isFrozen
+                  ? "Locked payout count"
+                  : "Updated in real time"}
+              </span>
+            </div>
+
+            <div className="tdm-info-card">
+              <span className="tdm-info-label">
+                {soloState.isCancelledRefunded ? (
+                  <>
+                    <Ban size={15} /> Session Status
+                  </>
+                ) : soloState.isFrozen ? (
+                  <>
+                    <Lock size={15} /> Locked Pool
+                  </>
+                ) : (
+                  <>
+                    <Trophy size={15} /> Live Prize Pool
+                  </>
+                )}
+              </span>
+              <strong
+                className={`tdm-info-value ca-mono ${
+                  soloState.isCancelledRefunded ? "text-red" : "text-gold"
+                }`}
+              >
+                {soloState.isCancelledRefunded
+                  ? "Cancelled"
+                  : `₹${soloState.pool.toLocaleString("en-IN")}`}
+              </strong>
+              {!soloState.isCancelledRefunded && (
+                <span className="tdm-info-sub ca-mono">
+                  Collection: ₹{soloState.collection.toLocaleString("en-IN")}
+                </span>
+              )}
+            </div>
+          </>
+        ) : (
+          <div className="tdm-info-card">
+            <span className="tdm-info-label">
+              <Trophy size={15} /> Prize Pool
+            </span>
+            <strong className="tdm-info-value ca-mono text-gold">
+              ₹{tournamentPrize.toLocaleString("en-IN")}
+            </strong>
+          </div>
+        )}
 
         <div className="tdm-info-card">
           <span className="tdm-info-label">
@@ -694,6 +794,141 @@ const TournamentDetails = () => {
           </div>
         </div>
       </div>
+
+      {isSoloClassic && soloState && (() => {
+        const safeCap = Math.max(1, Math.floor(Number(maxSlots) || 50));
+        const presets = Array.from(
+          new Set([5, 10, 20, 30, safeCap].filter((n) => n >= 1 && n <= safeCap))
+        ).sort((a, b) => a - b);
+
+        const isSimulating =
+          !soloState.isCancelledRefunded &&
+          !soloState.isFrozen &&
+          soloPreviewCount !== null;
+        const simCalc = isSimulating
+          ? calculateSoloPrizes({
+              paidPlayers: soloPreviewCount,
+              collection: soloPreviewCount * tournamentEntryFee,
+            })
+          : null;
+
+        const displayedRanks = isSimulating ? simCalc.ranks : soloState.ranks;
+        const displayedCount = isSimulating
+          ? simCalc.paidPlayers
+          : soloState.paidPlayers;
+        const displayedPool = isSimulating ? simCalc.pool : soloState.pool;
+        const displayedCollection = isSimulating
+          ? simCalc.collection
+          : soloState.collection;
+
+        return (
+          <section className="ca-surface-card solo-breakdown-card">
+            {soloState.isCancelledRefunded ? (
+              <div className="solo-cancelled-panel" role="status">
+                <div className="solo-cancelled-badge">
+                  <Ban size={18} />
+                  <span>{SOLO_CANCELLED_BADGE}</span>
+                </div>
+                <p>
+                  This Solo match session has been cancelled and refunded. Check your
+                  Wallet History for the refund entry.
+                </p>
+              </div>
+            ) : (
+              <>
+                <div className="solo-breakdown-head">
+                  <div>
+                    <h3>
+                      {soloState.isFrozen
+                        ? "Locked Solo Rank Payouts"
+                        : isSimulating
+                          ? `Estimated Payouts (${displayedCount} Players)`
+                          : "Live Solo Rank Prize Breakdown"}
+                    </h3>
+                    <p>
+                      {displayedCount > 0 ? (
+                        <>
+                          Total payouts ₹{displayedPool.toLocaleString("en-IN")} from ₹
+                          {displayedCollection.toLocaleString("en-IN")} collection across
+                          top {Math.min(10, displayedCount)} rank
+                          {Math.min(10, displayedCount) === 1 ? "" : "s"}
+                        </>
+                      ) : (
+                        "Select a player count below to preview payouts for any lobby size."
+                      )}
+                    </p>
+                  </div>
+
+                  {soloState.isFrozen && (
+                    <span className="solo-frozen-badge">
+                      <Lock size={13} />
+                      <span>Frozen</span>
+                    </span>
+                  )}
+                </div>
+
+                {!soloState.isFrozen && (
+                  <div className="solo-sim-bar" role="group" aria-label="Preview payouts by player count">
+                    <button
+                      type="button"
+                      className={`solo-sim-chip ${soloPreviewCount === null ? "is-active" : ""}`}
+                      onClick={() => setSoloPreviewCount(null)}
+                    >
+                      Live ({soloState.paidPlayers})
+                    </button>
+                    {presets.map((count) => (
+                      <button
+                        key={count}
+                        type="button"
+                        className={`solo-sim-chip ${soloPreviewCount === count ? "is-active" : ""}`}
+                        onClick={() => setSoloPreviewCount(count)}
+                      >
+                        {count === safeCap ? `Full (${count})` : `${count} Players`}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {displayedRanks.length > 0 ? (
+                  <div className="solo-ranks-table-grid">
+                    {displayedRanks.map((item) => (
+                      <div
+                        key={item.rank}
+                        className={`solo-rank-tile ${
+                          item.rank === 1
+                            ? "rank-gold"
+                            : item.rank === 2
+                              ? "rank-silver"
+                              : item.rank === 3
+                                ? "rank-bronze"
+                                : ""
+                        }`}
+                      >
+                        <span className="solo-rank-num">Rank #{item.rank}</span>
+                        <strong className="solo-rank-prize ca-mono">
+                          ₹{item.amount.toLocaleString("en-IN")}
+                        </strong>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="solo-empty-ranks-box">
+                    <Trophy size={18} />
+                    <span>
+                      Dynamic rank prizes appear here automatically as soon as paid
+                      players join this session.
+                    </span>
+                  </div>
+                )}
+
+                <p className="solo-breakdown-footnote">
+                  {SOLO_FOOTNOTE} Ranks 4 to 10 always receive equal amounts.
+                </p>
+              </>
+            )}
+          </section>
+        );
+      })()}
 
       {tournament.rulesShort && (
         <div className="ca-surface-card tdm-brief-card">

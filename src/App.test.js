@@ -12,6 +12,16 @@ import {
   getStoredSession,
   clearStoredSession,
 } from "./utils/security";
+import {
+  isSoloClassicTournament,
+  getTournamentKeyId,
+  getTournamentKeyIds,
+  isPaidValidJoin,
+  calculateSoloPrizes,
+  summarizeSoloJoins,
+  resolveSoloDisplayState,
+  SOLO_CANCELLED_BADGE,
+} from "./utils/soloPrize";
 
 describe("CRIMSON ARENA security & utility safeguards", () => {
   afterEach(() => {
@@ -60,5 +70,121 @@ describe("CRIMSON ARENA security & utility safeguards", () => {
       </ErrorBoundary>
     );
     expect(screen.getByText("Arena Ready")).toBeInTheDocument();
+  });
+});
+
+describe("Solo Classic dynamic prize pool formula & session logic", () => {
+  test("exact payouts calibrated to ₹20 × 30 = ₹600 (#1 ₹200, #2 ₹100, #3 ₹50, #4–10 ₹7, commission ₹201)", () => {
+    const p30 = calculateSoloPrizes({ paidPlayers: 30, collection: 600 });
+    expect(p30.ranks.map((r) => r.amount)).toEqual([
+      200, 100, 50, 7, 7, 7, 7, 7, 7, 7,
+    ]);
+    expect(p30.pool).toBe(399);
+    expect(p30.commission).toBe(201);
+    expect(p30.getPrizeForRank(11)).toBe(0);
+
+    // ₹30 × 20 players = ₹600 collection (same exact payout)
+    const p20x30 = calculateSoloPrizes({ paidPlayers: 20, collection: 600 });
+    expect(p20x30.ranks.map((r) => r.amount)).toEqual([
+      200, 100, 50, 7, 7, 7, 7, 7, 7, 7,
+    ]);
+    expect(p20x30.commission).toBe(201);
+
+    // ₹30 × 50 players = ₹1500 collection
+    const p50 = calculateSoloPrizes({ paidPlayers: 50, collection: 1500 });
+    expect(p50.ranks.map((r) => r.amount)).toEqual([
+      500, 250, 125, 17, 17, 17, 17, 17, 17, 17,
+    ]);
+    expect(p50.pool).toBe(994);
+    expect(p50.commission).toBe(506);
+
+    // ₹20 × 10 players = ₹200 collection
+    const p10 = calculateSoloPrizes({ paidPlayers: 10, collection: 200 });
+    expect(p10.ranks.map((r) => r.amount)).toEqual([
+      66, 33, 16, 2, 2, 2, 2, 2, 2, 2,
+    ]);
+    expect(p10.pool).toBe(129);
+    expect(p10.commission).toBe(71);
+
+    // ₹20 × 5 players = ₹100 collection
+    const p5 = calculateSoloPrizes({ paidPlayers: 5, collection: 100 });
+    expect(p5.ranks.map((r) => r.amount)).toEqual([33, 16, 8, 1, 1]);
+    expect(p5.pool).toBe(59);
+    expect(p5.commission).toBe(41);
+    expect(p5.getPrizeForRank(6)).toBe(0);
+  });
+
+  test("isPaidValidJoin excludes refunded, rejected, cancelled, unpaid, failed, pending rows", () => {
+    expect(isPaidValidJoin({ status: "joined", payment_status: "paid" })).toBe(true);
+    expect(isPaidValidJoin({ status: "approved", payment_status: "paid", refunded_at: null })).toBe(true);
+    expect(isPaidValidJoin({ status: "joined", payment_status: "paid", refunded_at: "2026-01-01T00:00:00Z" })).toBe(false);
+    expect(isPaidValidJoin({ status: "rejected", payment_status: "paid" })).toBe(false);
+    expect(isPaidValidJoin({ status: "refunded", payment_status: "paid" })).toBe(false);
+    expect(isPaidValidJoin({ status: "cancelled", payment_status: "paid" })).toBe(false);
+    expect(isPaidValidJoin({ status: "joined", payment_status: "refunded" })).toBe(false);
+    expect(isPaidValidJoin({ status: "joined", payment_status: "unpaid" })).toBe(false);
+    expect(isPaidValidJoin({ status: "joined", payment_status: "failed" })).toBe(false);
+    expect(isPaidValidJoin({ status: "joined", payment_status: "pending" })).toBe(false);
+  });
+
+  test("summarizeSoloJoins uses entry_fee_paid when present else tournament.entry_fee", () => {
+    const summary = summarizeSoloJoins(
+      [
+        { status: "joined", payment_status: "paid", entry_fee_paid: 25, date: "2026-12-27", time: "18:00" },
+        { status: "joined", payment_status: "paid", date: "2026-12-27", time: "18:00" },
+        { status: "refunded", payment_status: "paid", entry_fee_paid: 20, date: "2026-12-27", time: "18:00" },
+        { status: "joined", payment_status: "paid", entry_fee_paid: 20, date: "2026-12-20", time: "18:00" },
+      ],
+      { entry_fee: 20, date: "2026-12-27", time: "18:00" }
+    );
+    expect(summary).toEqual({ paidPlayers: 2, collection: 45 });
+  });
+
+  test("resolveSoloDisplayState honors frozen_at snapshot and cancelled_refunded status", () => {
+    const frozenState = resolveSoloDisplayState({
+      tournament: { entry_fee: 20 },
+      joins: [{ status: "joined", payment_status: "paid", entry_fee_paid: 20 }],
+      matchSession: {
+        status: "partial_paid",
+        frozen_at: "2026-12-27T12:00:00Z",
+        frozen_player_count: 10,
+        frozen_collection: 200,
+      },
+    });
+    expect(frozenState.isFrozen).toBe(true);
+    expect(frozenState.paidPlayers).toBe(10);
+    expect(frozenState.pool).toBe(129);
+    expect(frozenState.commission).toBe(71);
+    expect(frozenState.ranks[0].amount).toBe(66);
+
+    const cancelledState = resolveSoloDisplayState({
+      tournament: { entry_fee: 20 },
+      joins: [{ status: "joined", payment_status: "paid", entry_fee_paid: 20 }],
+      matchSession: { status: "cancelled_refunded" },
+    });
+    expect(cancelledState.isCancelledRefunded).toBe(true);
+    expect(cancelledState.pool).toBe(0);
+    expect(cancelledState.ranks).toEqual([]);
+    expect(SOLO_CANCELLED_BADGE).toBe("Session Cancelled & Refunded");
+  });
+
+  test("isSoloClassicTournament strictly targets Solo Classic and excludes Duo/Squad/TDM", () => {
+    expect(isSoloClassicTournament({ mode: "Solo", type: "Classic" })).toBe(true);
+    expect(isSoloClassicTournament({ mode: "Solo", type: "" })).toBe(true);
+    expect(isSoloClassicTournament({ mode: "Classic", team_type: "Solo" })).toBe(true);
+    expect(isSoloClassicTournament({ mode: "Duo", type: "Classic" })).toBe(false);
+    expect(isSoloClassicTournament({ mode: "Squad", type: "Classic" })).toBe(false);
+    expect(isSoloClassicTournament({ mode: "Solo", type: "TDM" })).toBe(false);
+    expect(isSoloClassicTournament({ mode: "TDM", type: "1v1" })).toBe(false);
+    expect(isSoloClassicTournament({ mode: "TDM", type: "4v4" })).toBe(false);
+  });
+
+  test("tournament key helpers support both tournament_id and id", () => {
+    expect(getTournamentKeyId({ tournament_id: "BG529W4", id: "123" })).toBe("BG529W4");
+    expect(getTournamentKeyId({ id: "123" })).toBe("123");
+    expect(getTournamentKeyIds({ tournament_id: "BG529W4", id: "123" })).toEqual([
+      "BG529W4",
+      "123",
+    ]);
   });
 });

@@ -290,6 +290,134 @@
   }
 }
 
+/* Solo Classic Prize Preview (Clean Layout) */
+.tour-solo-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tour-solo-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.tour-solo-cancelled-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: rgba(243, 38, 54, 0.14);
+  border: 1px solid rgba(243, 38, 54, 0.45);
+  color: #fecaca;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.tour-solo-preview-box {
+  padding: 10px 11px;
+  border-radius: 10px;
+  background: #101012;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tour-solo-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tour-solo-preview-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #d4d4d8;
+}
+
+.tour-solo-preview-title svg {
+  color: #fbbf24;
+}
+
+.tour-solo-view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  background: rgba(251, 191, 36, 0.12);
+  color: #fde68a;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.tour-solo-view-btn:hover {
+  background: rgba(251, 191, 36, 0.22);
+  border-color: rgba(251, 191, 36, 0.75);
+  color: #ffffff;
+}
+
+.tour-solo-rank-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
+  gap: 6px;
+}
+
+.tour-solo-rank-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 4px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.tour-solo-rank-chip.is-first {
+  background: rgba(251, 191, 36, 0.12);
+  border-color: rgba(251, 191, 36, 0.36);
+}
+
+.tour-solo-rank-lbl {
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #a5a5a5;
+}
+
+.tour-solo-rank-chip.is-first .tour-solo-rank-lbl {
+  color: #fde68a;
+}
+
+.tour-solo-rank-amt {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.tour-solo-rank-chip.is-first .tour-solo-rank-amt {
+  color: #fbbf24;
+}
+
+.tour-solo-helper-line {
+  margin: 0;
+  font-size: 0.69rem;
+  line-height: 1.35;
+  color: #9ca3af;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tour-card,
   .slots-progress-fill,

@@ -17,6 +17,7 @@ import {
 import { useToast } from "../context/ToastContext";
 import { getProfileId, getAuthHeaders } from "../utils/security";
 import { subscribeTableChanges } from "../utils/realtimeSync";
+import { isSoloClassicTournament, SOLO_FOOTNOTE } from "../utils/soloPrize";
 import "./MyMatches.css";
 
 const API_URL =
@@ -100,6 +101,7 @@ const MatchCard = memo(({ match, index, onCopy }) => {
   const bgmiId = match.bgmi_id ?? match.bgmiId ?? "—";
   const roomId = match.room_id ?? match.roomId ?? "";
   const roomPassword = match.room_password ?? match.roomPassword ?? "";
+  const isSoloClassic = isSoloClassicTournament(match);
 
   const handleCopy = async (label, value) => {
     if (!value) return;
@@ -194,18 +196,26 @@ const MatchCard = memo(({ match, index, onCopy }) => {
           </strong>
         </div>
 
-        {perKill !== null && perKill !== "" && (
+        {!isSoloClassic && perKill !== null && perKill !== "" && (
           <div className="ak-my-matches-row">
             <span>Per Kill</span>
             <strong className="ak-my-matches-highlight ca-mono">₹{perKill}</strong>
           </div>
         )}
 
-        {prize !== null && prize !== "" && (
-          <div className="ak-my-matches-row">
-            <span>Prize Pool</span>
-            <strong className="ak-my-matches-prize ca-mono">₹{prize}</strong>
+        {isSoloClassic ? (
+          <div className="ak-my-matches-rules-note">
+            <span>Solo Prize Pool:</span> Dynamic rank-based payout from paid
+            collection. {SOLO_FOOTNOTE}
           </div>
+        ) : (
+          prize !== null &&
+          prize !== "" && (
+            <div className="ak-my-matches-row">
+              <span>Prize Pool</span>
+              <strong className="ak-my-matches-prize ca-mono">₹{prize}</strong>
+            </div>
+          )
         )}
 
         {rulesShort && (

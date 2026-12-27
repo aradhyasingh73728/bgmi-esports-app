@@ -13,10 +13,14 @@ import {
   Clock,
   CheckCircle2,
   RefreshCw,
+  RotateCcw,
 } from "lucide-react";
-import { supabase } from "../supabaseClient";
 import { getStoredSession, getAuthToken } from "../utils/security";
 import { subscribeTableChanges } from "../utils/realtimeSync";
+import {
+  fetchRegisterUserWalletBalance,
+  fetchSoloWalletLedger,
+} from "../utils/soloPrize";
 import "./Wallet.css";
 
 const USER_API =
@@ -35,6 +39,8 @@ const Wallet = () => {
   const [balance, setBalance] = useState(0);
   const [supabaseBalance, setSupabaseBalance] = useState(null);
   const [deposits, setDeposits] = useState([]);
+  const [ledgerEntries, setLedgerEntries] = useState([]);
+  const [ledgerAvailable, setLedgerAvailable] = useState(true);
   const [user] = useState(() => getStoredSession());
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
@@ -46,15 +52,8 @@ const Wallet = () => {
   const loadSupabaseBalance = useCallback(async () => {
     if (!profileId) return null;
     try {
-      const { data, error } = await supabase
-        .from("registeruser")
-        .select("balance")
-        .eq("profile_id", profileId)
-        .maybeSingle();
-
-      if (!error && data && typeof data.balance !== "undefined") {
-        const supaBalance = Number(data.balance || 0);
-        const safeBalance = Number.isFinite(supaBalance) ? supaBalance : 0;
+      const safeBalance = await fetchRegisterUserWalletBalance(profileId);
+      if (safeBalance !== null) {
         setSupabaseBalance(safeBalance);
         localStorage.setItem("wallet_balance", safeBalance.toString());
         return safeBalance;
@@ -62,6 +61,15 @@ const Wallet = () => {
       return null;
     } catch {
       return null;
+    }
+  }, [profileId]);
+
+  const loadLedger = useCallback(async () => {
+    if (!profileId) return;
+    const res = await fetchSoloWalletLedger(profileId);
+    setLedgerAvailable(res.available);
+    if (res.available) {
+      setLedgerEntries(res.entries);
     }
   }, [profileId]);
 
@@ -116,8 +124,9 @@ const Wallet = () => {
       loadSupabaseBalance(),
       loadWalletBalance(),
       loadDeposits(),
+      loadLedger(),
     ]);
-  }, [loadSupabaseBalance, loadWalletBalance, loadDeposits]);
+  }, [loadSupabaseBalance, loadWalletBalance, loadDeposits, loadLedger]);
 
   useEffect(() => {
     if (!profileId) {
@@ -161,11 +170,26 @@ const Wallet = () => {
       },
     });
 
+    const unsubLedger = subscribeTableChanges({
+      channelPrefix: "wallet-ledger",
+      table: "wallet_ledger",
+      filter: `profile_id=eq.${profileId}`,
+      pollIntervalMs: 0,
+      onEvent: () => {
+        loadLedger();
+        loadSupabaseBalance();
+      },
+      onSync: (status) => {
+        if (status === "resumed" || status === "online") loadLedger();
+      },
+    });
+
     return () => {
       if (refreshIntervalRef.current) clearInterval(refreshIntervalRef.current);
       unsubUser();
+      unsubLedger();
     };
-  }, [profileId, isInitialLoading, syncAll, loadSupabaseBalance]);
+  }, [profileId, isInitialLoading, syncAll, loadSupabaseBalance, loadLedger]);
 
   useEffect(() => {
     const handleBalanceUpdate = async () => {
@@ -347,6 +371,96 @@ const Wallet = () => {
             <span>View match prizes & kill earnings</span>
           </div>
         </button>
+      </section>
+
+      {/* Solo Dynamic Prize & Refund Wallet History */}
+      <section className="wallet-ledger-section">
+        <div className="wallet-ledger-head">
+          <div>
+            <h2>Wallet History · Solo Prizes & Refunds</h2>
+            <p>
+              Verified credits from Solo rank payouts and manual session refunds
+            </p>
+          </div>
+          <span className="wallet-ledger-count ca-mono">
+            {ledgerEntries.length} {ledgerEntries.length === 1 ? "Entry" : "Entries"}
+          </span>
+        </div>
+
+        {!ledgerAvailable ? (
+          <div className="wallet-ledger-empty">
+            <History size={18} />
+            <span>
+              Connect Supabase credentials to sync live Solo prize credits and
+              manual refunds from the wallet ledger.
+            </span>
+          </div>
+        ) : ledgerEntries.length === 0 ? (
+          <div className="wallet-ledger-empty">
+            <Trophy size={18} />
+            <span>
+              No Solo prize credits or manual refunds recorded yet. Completed
+              payouts appear here automatically.
+            </span>
+          </div>
+        ) : (
+          <div className="wallet-ledger-list">
+            {ledgerEntries.map((entry, idx) => {
+              const entryType = String(entry.entry_type || "").toLowerCase();
+              const isRefund = entryType === "solo_refund";
+              const amount = Number(entry.amount ?? entry.credit_amount ?? 0);
+              const createdAt = entry.created_at
+                ? new Date(entry.created_at).toLocaleString("en-IN", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })
+                : "Date unavailable";
+              const reference =
+                entry.description ||
+                entry.note ||
+                entry.match_key ||
+                entry.tournament_id ||
+                "Solo Match Session";
+
+              return (
+                <article
+                  key={entry.id || `${entryType}-${idx}`}
+                  className={`wallet-ledger-row ${
+                    isRefund ? "is-refund" : "is-prize"
+                  }`}
+                >
+                  <div className="wallet-ledger-icon">
+                    {isRefund ? <RotateCcw size={17} /> : <Trophy size={17} />}
+                  </div>
+
+                  <div className="wallet-ledger-meta">
+                    <div className="wallet-ledger-title-line">
+                      <strong>
+                        {isRefund ? "Solo Manual Refund" : "Solo Prize Credit"}
+                      </strong>
+                      <span
+                        className={`wallet-ledger-tag ${
+                          isRefund ? "tag-refund" : "tag-prize"
+                        }`}
+                      >
+                        {entryType}
+                      </span>
+                    </div>
+                    <span className="wallet-ledger-ref">{reference}</span>
+                    <span className="wallet-ledger-date">{createdAt}</span>
+                  </div>
+
+                  <div className="wallet-ledger-amount ca-mono">
+                    +{amount >= 0 ? `₹${amount.toLocaleString("en-IN")}` : `₹0`}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
       </section>
     </div>
   );

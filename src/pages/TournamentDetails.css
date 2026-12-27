@@ -244,3 +244,188 @@
 .tdm-status-full svg {
   color: #f32636;
 }
+
+/* Solo Classic Dynamic Prize Breakdown */
+.tdm-info-sub {
+  font-size: 0.72rem;
+  color: #9ca3af;
+}
+
+.solo-breakdown-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.solo-breakdown-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.solo-breakdown-head h3 {
+  margin: 0;
+  font-family: var(--ca-font-display, "Barlow Condensed", sans-serif);
+  font-size: 1.35rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #ffffff;
+}
+
+.solo-breakdown-head p {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: #a5a5a5;
+}
+
+.solo-frozen-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: #fbbf24;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.solo-ranks-table-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 10px;
+}
+
+.solo-rank-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 10px;
+  border-radius: 10px;
+  background: #101012;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.solo-rank-tile.rank-gold {
+  background: rgba(251, 191, 36, 0.1);
+  border-color: rgba(251, 191, 36, 0.4);
+}
+
+.solo-rank-tile.rank-silver {
+  background: rgba(212, 212, 216, 0.08);
+  border-color: rgba(212, 212, 216, 0.32);
+}
+
+.solo-rank-tile.rank-bronze {
+  background: rgba(217, 119, 6, 0.1);
+  border-color: rgba(217, 119, 6, 0.34);
+}
+
+.solo-rank-num {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #a5a5a5;
+}
+
+.solo-rank-tile.rank-gold .solo-rank-num {
+  color: #fde68a;
+}
+
+.solo-rank-prize {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.solo-rank-tile.rank-gold .solo-rank-prize {
+  color: #fbbf24;
+}
+
+.solo-empty-ranks-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #101012;
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  color: #a5a5a5;
+  font-size: 0.86rem;
+}
+
+.solo-empty-ranks-box svg {
+  color: #fbbf24;
+  flex-shrink: 0;
+}
+
+.solo-breakdown-footnote {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 0.8rem;
+  color: #9ca3af;
+}
+
+.solo-cancelled-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.solo-cancelled-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  background: rgba(243, 38, 54, 0.14);
+  border: 1px solid rgba(243, 38, 54, 0.45);
+  color: #fecaca;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.solo-cancelled-panel p {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #d4d4d8;
+}
+
+.solo-sim-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.solo-sim-chip {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #101012;
+  color: #d4d4d8;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.solo-sim-chip:hover {
+  border-color: rgba(243, 38, 54, 0.55);
+  color: #ffffff;
+}
+
+.solo-sim-chip.is-active {
+  background: linear-gradient(135deg, #f32636 0%, #8b101b 100%);
+  border-color: rgba(243, 38, 54, 0.8);
+  color: #ffffff;
+}

@@ -121,7 +121,7 @@ const RULE_SECTIONS = [
     icon: Crosshair,
     items: [
       "Placements and eliminations are recorded from the official post-match custom room scoreboard.",
-      "Per-kill rewards and placement prizes follow the exact structure displayed on each tournament card before registration.",
+      "Solo Classic matches use a dynamic rank-based prize pool shared across top min(10, paid players) ranks with no per-kill payout (ranks 11 and below receive ₹0). Duo, Squad, and TDM matches follow the exact payout structure displayed on each tournament card before registration.",
       "In the event of an identical tie, higher survival placement breaks the tie unless match rules specify kill priority.",
     ],
   },
@@ -150,7 +150,7 @@ const RULE_SECTIONS = [
     title: "13. Refund & Cancellation Policy",
     icon: RotateCcw,
     items: [
-      "If a tournament is cancelled by organizers due to low slot fill or technical failure, 100% of entry fees are refunded to player wallets.",
+      "Solo Classic matches have no minimum-player auto-cancellation rule; Room ID is shared for any number of joined players. If a tournament session is manually cancelled by organizers, 100% of entry fees are refunded to player wallets.",
       "Voluntary player no-shows, wrong BGMI ID entry, or rule violations are ineligible for refunds.",
       "Duplicate payment deductions confirmed by ledger audit are reversed after ticket verification.",
     ],
